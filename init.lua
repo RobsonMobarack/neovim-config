@@ -29,7 +29,7 @@ vim.env.ESLINT_USE_FLAT_CONFIG = "false"
 ---------------------------------------------------------------
 vim.filetype.add({
 	pattern = {
-		-- Angular: Garante que arquivos de template usem o parser correto do Treesitter
+		-- Angular: Ensure template files use the correct Treesitter parser
 		[".*%.component%.html"] = "htmlangular",
 		[".*/src/app/.*%.html"] = "htmlangular",
 	},
@@ -82,6 +82,12 @@ end
 -- Leader keys (for custom shortcuts)
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
+
+-- block provider
+vim.g.loaded_node_provider = 0
+vim.g.loaded_python3_provider = 0
+vim.g.loaded_perl_provider = 0
+vim.g.loaded_ruby_provider = 0
 
 ---------------------------------------------------------------
 -- ============== Key Map Configuration =======================
@@ -160,7 +166,7 @@ vim.keymap.set("n", "<leader>jh", function()
 	end
 end, { desc = "Java: Force Hot Code Replace (HCR)" })
 
--- Força a compilação incremental do arquivo atual (Gatilho manual para o HotSwap)
+-- Force incremental compilation of the current file (Manual trigger for HotSwap)
 vim.keymap.set(
 	"n",
 	"<leader>jb",
@@ -173,21 +179,21 @@ vim.keymap.set("n", "<leader>dt", function()
 end, { desc = "Debug: Toggle UI" })
 
 -- ==========================================
--- Navegação Avançada de Debug (nvim-dap)
+-- Advanced Debug Navigation (nvim-dap)
 -- ==========================================
 
--- Gerenciamento de Breakpoints
+-- Breakpoint Management
 vim.keymap.set("n", "<leader>db", function()
 	require("dap").toggle_breakpoint()
 end, { desc = "Debug: Toggle Breakpoint" })
 vim.keymap.set("n", "<leader>dB", function()
-	require("dap").set_breakpoint(vim.fn.input("Condição do Breakpoint: "))
-end, { desc = "Debug: Breakpoint Condicional" })
+	require("dap").set_breakpoint(vim.fn.input("Breakpoint condition: "))
+end, { desc = "Debug: Conditional Breakpoint" })
 vim.keymap.set("n", "<leader>dx", function()
 	require("dap").clear_breakpoints()
-end, { desc = "Debug: Limpar todos os Breakpoints" })
+end, { desc = "Debug: Clear all Breakpoints" })
 
--- Controles de Fluxo (Você pode usar as teclas F ou a Leader key)
+-- Flow Controls (You can use the F keys or the Leader key)
 vim.keymap.set("n", "<F10>", function()
 	require("dap").step_over()
 end, { desc = "Debug: Step Over" })
@@ -271,12 +277,12 @@ require("lazy").setup({
 			config = function()
 				local dap = require("dap")
 
-				-- Configura o adaptador para se conectar via socket
+				-- Configure the adapter to connect via socket
 				dap.adapters.nlua = function(callback, config)
 					callback({ type = "server", host = config.host or "127.0.0.1", port = config.port or 8086 })
 				end
 
-				-- Configura o perfil de inicialização no nvim-dap
+				-- Configure the launch profile in nvim-dap
 				dap.configurations.lua = {
 					{
 						type = "nlua",
@@ -291,13 +297,19 @@ require("lazy").setup({
 		-- Avante.nvim
 		-----------------------------------------------------------
 		{
-			"yetone/avante.nvim",
-			-- "RobsonMobarack/avante.nvim",
+			-- "yetone/avante.nvim",
+			"RobsonMobarack/avante.nvim",
+
 			-- if you want to build from source then do `make BUILD_FROM_SOURCE=true`
 			-- ⚠️ must add this setting! ! !
 			build = vim.fn.has("win32") ~= 0
 					and "powershell -ExecutionPolicy Bypass -File Build.ps1 -BuildFromSource false"
 				or "make",
+
+			-- build = vim.fn.has("win32") ~= 0
+			-- 		and "powershell -ExecutionPolicy Bypass -File Build.ps1 -BuildFromSource true"
+			-- 	or "make",
+
 			event = "VeryLazy",
 			version = false, -- Never set this value to "*"! Never!
 			---@module 'avante'
@@ -306,7 +318,7 @@ require("lazy").setup({
 				-- add any opts here
 				-- this file can contain specific instructions for your project
 				instructions_file = "avante.md",
-				provider = "openrouter",
+				provider = "gemini",
 				providers = {
 					openrouter = {
 						__inherited_from = "openai",
@@ -314,15 +326,12 @@ require("lazy").setup({
 						api_key_name = "OPENROUTER_API_KEY",
 						model = "nvidia/nemotron-3-nano-30b-a3b:free",
 					},
-					gemini_pro = {
+					gemini = {
 						api_key_name = "GEMINI_API_KEY",
 						endpoint = "https://generativelanguage.googleapis.com/v1beta/models",
-						model = "gemini-2.5-pro",
-					},
-					gemini_flash = {
-						api_key_name = "GEMINI_API_KEY",
-						endpoint = "https://generativelanguage.googleapis.com/v1beta/models",
-						model = "gemini-2.5-flash",
+						model = "gemini-3.6-flash",
+						temperature = 0,
+						max_tokens = 4096,
 					},
 					groq_refactor = {
 						__inherited_from = "openai",
@@ -378,6 +387,7 @@ require("lazy").setup({
 					opts = {
 
 						file_types = { "markdown", "Avante" },
+						latex = { enabled = false },
 					},
 					ft = { "markdown", "Avante" },
 				},
@@ -485,18 +495,18 @@ require("lazy").setup({
 					-- Lombok Setup (Cross-platform & Public Repo Friendly)
 					-- =========================================================
 					local function find_lombok_jar()
-						-- 1. Tenta buscar no repositório Maven local (.m2) do usuário
-						-- O '~' é resolvido corretamente para C:\Users\Usuario ou /home/usuario
+						-- 1. Try to search in the user's local Maven repository (.m2)
+						-- The '~' is correctly resolved to C:\Users\User or /home/user
 						local m2_lombok_dir = vim.fn.expand("~/.m2/repository/org/projectlombok/lombok")
-						-- Procura por arquivos .jar dentro das pastas de versão (ex: 1.18.44/lombok-1.18.44.jar)
+						-- Search for .jar files inside version folders (e.g., 1.18.44/lombok-1.18.44.jar)
 						local m2_jars = vim.fn.glob(m2_lombok_dir .. "/*/*.jar", true, true)
 
 						if m2_jars and #m2_jars > 0 then
-							-- Retorna o último da lista (geralmente a versão mais recente caso haja múltiplas)
+							-- Return the last one in the list (usually the latest version if there are multiple)
 							return m2_jars[#m2_jars]
 						end
 
-						-- 2. Fallback: Verifica se o usuário que clonou o repo instalou via Mason
+						-- 2. Fallback: Check if the user who cloned the repo installed via Mason
 						local lombok_mason_path = get_mason_pkg_path("lombok-nightly")
 						if lombok_mason_path and vim.fn.filereadable(lombok_mason_path .. "/lombok.jar") == 1 then
 							return lombok_mason_path .. "/lombok.jar"
@@ -510,8 +520,8 @@ require("lazy").setup({
 					if lombok_jar_path then
 						lombok_arg = "-javaagent:" .. lombok_jar_path
 					else
-						-- Log opcional caso a pessoa não tenha o Lombok em nenhum dos locais
-						vim.notify("JDTLS: Lombok JAR não encontrado no .m2 ou Mason.", vim.log.levels.WARN)
+						-- Optional log in case the user doesn't have Lombok in any of the locations
+						vim.notify("JDTLS: Lombok JAR not found in .m2 or Mason.", vim.log.levels.WARN)
 					end
 
 					-- 5. Workspace Directory Setup
@@ -705,10 +715,10 @@ require("lazy").setup({
 			version = "v2.*",
 			build = "make install_jsregexp",
 			dependencies = {
-				"rafamadriz/friendly-snippets", -- O LuaSnip precisa dele para ler os arquivos JSON
+				"rafamadriz/friendly-snippets", -- LuaSnip needs it to read JSON files
 			},
 			config = function()
-				-- O LuaSnip é responsável por carregar a si mesmo
+				-- LuaSnip is responsible for loading itself
 				require("luasnip.loaders.from_vscode").lazy_load()
 			end,
 		},
@@ -723,7 +733,7 @@ require("lazy").setup({
 				"L3MON4D3/LuaSnip",
 			},
 			opts = {
-				-- Mapeamento manual para ter o comportamento do nvim-cmp
+				-- Manual mapping to have nvim-cmp behavior
 				keymap = {
 					["<CR>"] = { "accept", "fallback" },
 					["<Tab>"] = { "select_next", "snippet_forward", "fallback" },
@@ -733,8 +743,8 @@ require("lazy").setup({
 				snippets = { preset = "luasnip" },
 
 				completion = {
-					-- preselect = false faz com que nada seja escolhido sozinho
-					-- auto_insert = false garante que o Tab não mude o texto no arquivo enquanto tu navega
+					-- preselect = false ensures nothing is chosen automatically
+					-- auto_insert = false ensures Tab doesn't change the text in the file while navigating
 					list = { selection = { preselect = false, auto_insert = false } },
 					menu = { border = "rounded" },
 					documentation = { window = { border = "rounded" }, auto_show = true },
@@ -1096,9 +1106,9 @@ require("lazy").setup({
 					capabilities = capabilities,
 				})
 
-				-- Inicialização simplificada dos servidores
+				-- Simplified server initialization
 				for _, server in ipairs(servers) do
-					-- Se for ESLint, mantemos a sua lógica customizada
+					-- If it's ESLint, we keep its custom logic
 					if server == "eslint" then
 						vim.lsp.config("eslint", {
 							on_attach = function(client, bufnr)
@@ -1131,7 +1141,7 @@ require("lazy").setup({
 						})
 					end
 
-					-- Habilita o servidor (Neovim 0.11 gerencia o resto)
+					-- Enable the server (Neovim 0.12 manages the rest)
 					vim.lsp.enable(server)
 				end
 
@@ -1222,6 +1232,9 @@ require("lazy").setup({
 		},
 	},
 	checker = { enabled = true },
+	git = {
+		timeout = 600, -- Your custom timeout
+	},
 })
 
 ---------------------------------------------------------------
