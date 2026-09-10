@@ -97,6 +97,18 @@ vim.g.loaded_ruby_provider = 0
 -- Key Bind for One Small Step for Vimkind
 -- Specific shortcut for connecting to the Lua debugger (OSV) ignoring the filetype.
 -----------------------------------------------------------
+-- Starts the OSV server in the current Neovim instance
+vim.keymap.set("n", "<leader>ds", function()
+	local ok, osv = pcall(require, "osv")
+	if ok then
+		osv.launch({ port = 8086 })
+		vim.notify("The OSV server is running on port 8086. Use another Neovim window to connect.", vim.log.levels.INFO)
+	else
+		vim.notify("OSV plugin not found.", vim.log.levels.ERROR)
+	end
+end, { desc = "Lua: Start OSV Server" })
+
+-- Connects to an existing instance
 vim.keymap.set("n", "<leader>dl", function()
 	require("dap").run({
 		type = "nlua",
@@ -194,6 +206,13 @@ vim.keymap.set("n", "<leader>dx", function()
 end, { desc = "Debug: Clear all Breakpoints" })
 
 -- Flow Controls (You can use the F keys or the Leader key)
+vim.keymap.set("n", "<F9>", function()
+	require("dap").continue()
+end, { desc = "Debug: Start/Continue" })
+vim.keymap.set("n", "<leader>dc", function()
+	require("dap").continue()
+end, { desc = "Debug: Start/Continue" })
+
 vim.keymap.set("n", "<F10>", function()
 	require("dap").step_over()
 end, { desc = "Debug: Step Over" })
@@ -268,6 +287,48 @@ vim.opt.foldenable = false -- Prevents files from opening completely collapsed
 
 require("lazy").setup({
 	spec = {
+		-----------------------------------------------------------
+		-- Mason-nvim-dap: Bridge between Mason and nvim-dap
+		-----------------------------------------------------------
+		{
+			"jay-babu/mason-nvim-dap.nvim",
+			dependencies = {
+				"mason-org/mason.nvim",
+				"mfussenegger/nvim-dap",
+			},
+			config = function()
+				require("mason-nvim-dap").setup({
+					-- Ensures that the base adapters are mapped
+					ensure_installed = { "python", "bash" },
+					automatic_installation = true,
+
+					-- Empty handlers delegate the default configuration to the plugin (great for Bash)
+					handlers = {},
+				})
+			end,
+		},
+
+		-----------------------------------------------------------
+		-- Nvim-dap-python: Python debugging support
+		-----------------------------------------------------------
+		{
+			"mfussenegger/nvim-dap-python",
+			ft = "python",
+			dependencies = {
+				"mfussenegger/nvim-dap",
+				"rcarriga/nvim-dap-ui",
+			},
+			config = function()
+				-- Resolves the path to the Python interpreter for debugpy installed via Mason
+				local mason_path = vim.fn.stdpath("data") .. "/mason/packages/debugpy/venv/"
+
+				-- Uses OS detection to access the correct binary
+				local python_path = IS_WINDOWS and (mason_path .. "Scripts/python") or (mason_path .. "bin/python")
+
+				require("dap-python").setup(python_path)
+			end,
+		},
+
 		-----------------------------------------------------------
 		-- One Small Step for Vimkind
 		-----------------------------------------------------------
@@ -403,7 +464,7 @@ require("lazy").setup({
 			ft = "java",
 			dependencies = {
 				"mfussenegger/nvim-dap",
-				"williamboman/mason.nvim",
+				"mason-org/mason.nvim",
 			},
 			config = function()
 				local function setup_jdtls()
@@ -624,11 +685,15 @@ require("lazy").setup({
 		{
 			"folke/lazydev.nvim",
 			ft = "lua", -- only load on lua files
+			dependencies = {
+				-- Manages libuv types for Neovim.
+				{ "Bilal2453/luvit-meta", lazy = true },
+			},
 			opts = {
 				library = {
 					-- See the configuration section for more details
 					-- Load luvit types when the `vim.uv` word is found
-					{ path = "${3rd}/luv/library", words = { "vim%.uv" } },
+					{ path = "luvit-meta/library", words = { "vim%.uv" } },
 				},
 			},
 		},
@@ -641,21 +706,35 @@ require("lazy").setup({
 			config = function()
 				local dap = require("dap")
 
-				-- Identifies the path to the codelldb installed by Mason
-				local codelldb_cmd = vim.fn.stdpath("data") .. "/mason/bin/codelldb"
-				if vim.fn.has("win32") == 1 or vim.fn.has("win64") == 1 then
-					codelldb_cmd = codelldb_cmd .. ".cmd"
-				end
+				-- 1. We retrieve the actual package using the Mason API to avoid the wrappers (.cmd).
+				local ok, mason_registry = pcall(require, "mason-registry")
+				if ok then
+					local codelldb = mason_registry.get_package("codelldb")
+					local extension_path = codelldb:get_install_path() .. "/extension/"
+					local codelldb_path, liblldb_path
 
-				-- Register the adapter
-				dap.adapters.codelldb = {
-					type = "server",
-					port = "${port}",
-					executable = {
-						command = codelldb_cmd,
-						args = { "--port", "${port}" },
-					},
-				}
+					-- 2. We resolve native binaries according to the operating system.
+					if vim.fn.has("win32") == 1 or vim.fn.has("win64") == 1 then
+						codelldb_path = extension_path .. "adapter\\codelldb.exe"
+						liblldb_path = extension_path .. "lldb\\bin\\liblldb.dll"
+					elseif vim.fn.has("mac") == 1 then
+						codelldb_path = extension_path .. "adapter/codelldb"
+						liblldb_path = extension_path .. "lldb/lib/liblldb.dylib"
+					else
+						codelldb_path = extension_path .. "adapter/codelldb"
+						liblldb_path = extension_path .. "lldb/lib/liblldb.so"
+					end
+
+					-- 3. Register the adapter, pointing to the correct binary and forcing the library.
+					dap.adapters.codelldb = {
+						type = "server",
+						port = "${port}",
+						executable = {
+							command = codelldb_path,
+							args = { "--liblldb", liblldb_path, "--port", "${port}" },
+						},
+					}
+				end
 
 				-- Configures the attach/launch process for .c files
 				dap.configurations.c = {
@@ -1030,28 +1109,38 @@ require("lazy").setup({
 		},
 
 		-----------------------------------------------------------
-		-- LSP Setup: Mason + New Neovim 0.11 API
+		-- LSP Setup: Mason + New Neovim 0.12 native LSP API
 		-----------------------------------------------------------
 		{
 			"neovim/nvim-lspconfig",
 			event = { "BufReadPre", "BufNewFile" },
 			dependencies = {
-				"williamboman/mason.nvim",
-				"williamboman/mason-lspconfig.nvim",
-				"WhoIsSethDaniel/mason-tool-installer.nvim",
+				{
+					"mason-org/mason.nvim",
+					opts = {},
+				},
+				{
+					"mason-org/mason-lspconfig.nvim",
+					opts = {},
+				},
+				{
+					"WhoIsSethDaniel/mason-tool-installer.nvim",
+				},
 			},
+
 			config = function()
+				-------------------------------------------------------
+				-- Mason
+				-------------------------------------------------------
 				local mason = safe_require("mason")
+
 				if mason then
 					mason.setup()
 				end
 
-				local mason_lspconfig = safe_require("mason-lspconfig")
-				if not mason_lspconfig then
-					vim.notify("mason-lspconfig not found", vim.log.levels.ERROR)
-					return
-				end
-
+				-------------------------------------------------------
+				-- LSP servers
+				-------------------------------------------------------
 				local servers = {
 					"lua_ls",
 					"ts_ls",
@@ -1070,15 +1159,113 @@ require("lazy").setup({
 					"yamlls",
 					"eslint",
 					"angularls",
-					"cspell_ls",
+					"codebook",
 				}
+
+				-------------------------------------------------------
+				-- Capabilities
+				-------------------------------------------------------
+				local capabilities = vim.lsp.protocol.make_client_capabilities()
+
+				local ok_blink, blink = pcall(require, "blink.cmp")
+
+				if ok_blink then
+					capabilities = blink.get_lsp_capabilities(capabilities)
+				end
+
+				-------------------------------------------------------
+				-- Global LSP configuration
+				-------------------------------------------------------
+				vim.lsp.config("*", {
+					capabilities = capabilities,
+				})
+
+				-------------------------------------------------------
+				-- Codebook LSP configuration
+				-------------------------------------------------------
+				vim.lsp.config("codebook", {
+					filetypes = {
+						"markdown",
+						"text",
+						"javascript",
+						"javascriptreact",
+						"typescript",
+						"typescriptreact",
+						"json",
+						"yaml",
+						"html",
+						"css",
+						"lua",
+					},
+
+					init_options = {
+						checkWhileTyping = true,
+						diagnosticSeverity = "information",
+					},
+				})
+
+				-------------------------------------------------------
+				-- ESLint customization
+				-------------------------------------------------------
+				vim.lsp.config("eslint", {
+					on_attach = function(client, bufnr)
+						client.server_capabilities.documentFormattingProvider = true
+					end,
+
+					root_markers = {
+						".git",
+						"package.json",
+						"tsconfig.json",
+						"jsconfig.json",
+						"pom.xml",
+						"build.gradle",
+						"mvnw",
+						"gradlew",
+						"pyproject.toml",
+						"setup.py",
+						"requirements.txt",
+						"go.mod",
+						"go.work",
+						"compile_commands.json",
+						"Makefile",
+						"Cargo.toml",
+						"composer.json",
+						"angular.json",
+						"nx.json",
+						"turbo.json",
+						"lerna.json",
+					},
+				})
+
+				-------------------------------------------------------
+				-- Mason LSP Config
+				--
+				-- Mason:
+				--   1. installs missing servers
+				--   2. automatically enables installed servers
+				-------------------------------------------------------
+				local mason_lspconfig = safe_require("mason-lspconfig")
+
+				if not mason_lspconfig then
+					vim.notify("mason-lspconfig not found", vim.log.levels.ERROR)
+					return
+				end
 
 				mason_lspconfig.setup({
 					ensure_installed = servers,
-					automatic_enable = { exclude = { "jdtls" } },
+
+					automatic_enable = {
+						exclude = {
+							"jdtls",
+						},
+					},
 				})
 
+				-------------------------------------------------------
+				-- Mason tools
+				-------------------------------------------------------
 				local mti = safe_require("mason-tool-installer")
+
 				if mti then
 					mti.setup({
 						ensure_installed = {
@@ -1091,60 +1278,15 @@ require("lazy").setup({
 							"java-debug-adapter",
 							"java-test",
 							"codelldb",
+							"debugpy",
+							"bash-debug-adapter",
 						},
 					})
 				end
 
-				local capabilities = vim.lsp.protocol.make_client_capabilities()
-
-				local ok_blink, blink = pcall(require, "blink.cmp")
-				if ok_blink then
-					capabilities = blink.get_lsp_capabilities(capabilities)
-				end
-
-				vim.lsp.config("*", {
-					capabilities = capabilities,
-				})
-
-				-- Simplified server initialization
-				for _, server in ipairs(servers) do
-					-- If it's ESLint, we keep its custom logic
-					if server == "eslint" then
-						vim.lsp.config("eslint", {
-							on_attach = function(client, bufnr)
-								client.server_capabilities.documentFormattingProvider = true
-								on_attach(client, bufnr)
-							end,
-							root_markers = {
-								".git",
-								"package.json",
-								"tsconfig.json",
-								"jsconfig.json",
-								"pom.xml",
-								"build.gradle",
-								"mvnw",
-								"gradlew",
-								"pyproject.toml",
-								"setup.py",
-								"requirements.txt",
-								"go.mod",
-								"go.work",
-								"compile_commands.json",
-								"Makefile",
-								"Cargo.toml",
-								"composer.json",
-								"angular.json",
-								"nx.json",
-								"turbo.json",
-								"lerna.json",
-							},
-						})
-					end
-
-					-- Enable the server (Neovim 0.12 manages the rest)
-					vim.lsp.enable(server)
-				end
-
+				-------------------------------------------------------
+				-- Diagnostics
+				-------------------------------------------------------
 				vim.diagnostic.config({
 					virtual_text = false,
 					signs = true,
