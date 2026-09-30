@@ -22,7 +22,7 @@ local IS_LINUX = not IS_WINDOWS and not IS_MAC
 ---------------------------------------------------------------
 
 -- Forces ESLint 9 to use the old configuration (.eslintrc.json)
-vim.env.ESLINT_USE_FLAT_CONFIG = "false"
+-- vim.env.ESLINT_USE_FLAT_CONFIG = "false"
 
 ---------------------------------------------------------------
 -- =============== Custom Filetype Detection ==================
@@ -57,6 +57,9 @@ vim.opt.signcolumn = "yes" -- Keep the sign column always visible
 vim.opt.completeopt = "menuone,noselect" -- Completion behavior
 vim.opt.updatetime = 250 -- Faster updates (affects diagnostics)
 vim.opt.timeoutlen = 300 -- Shorter keymap timeout for better UX
+
+vim.opt.fileformat = "unix"
+vim.opt.fileformats = { "unix", "dos" }
 
 -- Persistent undo configuration based on OS
 vim.opt.undofile = true
@@ -376,6 +379,11 @@ require("lazy").setup({
 			---@module 'avante'
 			---@type avante.Config
 			opts = {
+				windows = {
+					sidebar_header = {
+						include_model = true,
+					},
+				},
 				-- add any opts here
 				-- this file can contain specific instructions for your project
 				instructions_file = "avante.md",
@@ -736,14 +744,14 @@ require("lazy").setup({
 					}
 				end
 
-				-- Configures the attach/launch process for .c files
-				dap.configurations.c = {
+				-- Debug settings for C and C++ (Single File + CMake)
+				local cpp_dap_configs = {
 					{
-						name = "Debug C file",
+						name = "Debug Single File",
 						type = "codelldb",
 						request = "launch",
 						program = function()
-							-- Points to the executable that has just been compiled
+							-- Points to the compiled file in the current directory
 							local file = vim.fn.expand("%:r")
 							local extension = (vim.fn.has("win32") == 1 or vim.fn.has("win64") == 1) and ".exe" or ""
 							return vim.fn.getcwd() .. "/" .. file .. extension
@@ -751,10 +759,40 @@ require("lazy").setup({
 						cwd = "${workspaceFolder}",
 						stopOnEntry = false,
 					},
+					{
+						name = "Debug CMake Target",
+						type = "codelldb",
+						request = "launch",
+						program = function()
+							-- Dynamically detects the name of the project's root folder
+							local project_name = vim.fn.fnamemodify(vim.fn.getcwd(), ":t")
+							local is_win = vim.fn.has("win32") == 1 or vim.fn.has("win64") == 1
+							local ext = is_win and ".exe" or ""
+
+							-- Possible paths where CMake generators typically save the binary
+							local candidate_paths = {
+								vim.fn.getcwd() .. "/build/" .. project_name .. ext,
+								vim.fn.getcwd() .. "/build/Debug/" .. project_name .. ext,
+								vim.fn.getcwd() .. "/build/Release/" .. project_name .. ext,
+							}
+
+							for _, path in ipairs(candidate_paths) do
+								if vim.fn.executable(path) == 1 then
+									return path
+								end
+							end
+
+							-- Fallback: If the binary has a different name or is located in a custom subfolder
+							return vim.fn.input("Path to the executable: ", vim.fn.getcwd() .. "/build/", "file")
+						end,
+						cwd = "${workspaceFolder}",
+						stopOnEntry = false,
+					},
 				}
 
-				-- Reuse the same configuration to work with C++
-				dap.configurations.cpp = dap.configurations.c
+				-- Applies to C and C++
+				dap.configurations.c = cpp_dap_configs
+				dap.configurations.cpp = cpp_dap_configs
 			end,
 		},
 
@@ -907,6 +945,54 @@ require("lazy").setup({
 					contrast = "", -- can be "hard", "soft" or empty string
 				})
 				vim.cmd.colorscheme("gruvbox")
+			end,
+		},
+
+		-----------------------------------------------------------
+		-- transparent.nvim
+		-----------------------------------------------------------
+		{
+			"xiyaowong/transparent.nvim",
+			lazy = false,
+			config = function()
+				-- Optional, you don't have to run setup.
+				require("transparent").setup({
+					-- table: default groups
+					groups = {
+						"Normal",
+						"NormalNC",
+						"Comment",
+						"Constant",
+						"Special",
+						"Identifier",
+						"Statement",
+						"PreProc",
+						"Type",
+						"Underlined",
+						"Todo",
+						"String",
+						"Function",
+						"Conditional",
+						"Repeat",
+						"Operator",
+						"Structure",
+						"LineNr",
+						"NonText",
+						"SignColumn",
+						"CursorLine",
+						"CursorLineNr",
+						"StatusLine",
+						"StatusLineNC",
+						"EndOfBuffer",
+					},
+					-- table: additional groups that should be cleared
+					extra_groups = {},
+					-- table: groups you don't want to clear
+					exclude_groups = {},
+					-- function: code to be executed after highlight groups are cleared
+					-- Also the user event "TransparentClear" will be triggered
+					on_clear = function() end,
+				})
 			end,
 		},
 
@@ -1335,6 +1421,7 @@ require("lazy").setup({
 					"typescript",
 					"javascript",
 					"css",
+					"scss",
 					"json",
 					"yaml",
 					"go",
