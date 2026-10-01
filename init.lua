@@ -289,7 +289,17 @@ vim.opt.foldenable = false -- Prevents files from opening completely collapsed
 ---------------------------------------------------------------
 
 require("lazy").setup({
+	rocks = { enabled = false },
 	spec = {
+		-----------------------------------------------------------
+		-- Snacks.nvim: Utility library used by several plugins
+		-----------------------------------------------------------
+		{
+			"folke/snacks.nvim",
+			lazy = false,
+			priority = 1000,
+			opts = {},
+		},
 		-----------------------------------------------------------
 		-- Mason-nvim-dap: Bridge between Mason and nvim-dap
 		-----------------------------------------------------------
@@ -997,6 +1007,18 @@ require("lazy").setup({
 		},
 
 		-----------------------------------------------------------
+		-- nvim-lsp-file-operations setup (must be loaded before neo-tree)
+		-----------------------------------------------------------
+		{
+			"antosha417/nvim-lsp-file-operations",
+			dependencies = {
+				"nvim-lua/plenary.nvim",
+			},
+			config = function()
+				require("lsp-file-operations").setup()
+			end,
+		},
+		-----------------------------------------------------------
 		-- nvim-neo-tree setup
 		-----------------------------------------------------------
 		{
@@ -1006,6 +1028,7 @@ require("lazy").setup({
 				"nvim-lua/plenary.nvim",
 				"MunifTanjim/nui.nvim",
 				"nvim-tree/nvim-web-devicons",
+				"antosha417/nvim-lsp-file-operations",
 			},
 			config = function()
 				require("neo-tree").setup({
@@ -1053,16 +1076,6 @@ require("lazy").setup({
 					"<Cmd>Neotree float toggle<CR>",
 					{ desc = "Toggle floating Neo-tree window" }
 				)
-			end,
-		},
-		{
-			"antosha417/nvim-lsp-file-operations",
-			dependencies = {
-				"nvim-lua/plenary.nvim",
-				"nvim-neo-tree/neo-tree.nvim",
-			},
-			config = function()
-				require("lsp-file-operations").setup()
 			end,
 		},
 		{
@@ -1288,6 +1301,52 @@ require("lazy").setup({
 						checkWhileTyping = true,
 						diagnosticSeverity = "information",
 					},
+				})
+
+				-------------------------------------------------------
+				-- Clangd LSP configuration (Cross-platform: Windows/Linux/macOS)
+				-------------------------------------------------------
+				local clangd_cmd = {
+					"clangd",
+					"--background-index",
+					"--clang-tidy",
+					"--header-insertion=iwyu",
+					"--completion-style=detailed",
+					"--function-arg-placeholders",
+					"--fallback-style=llvm",
+				}
+
+				if IS_WINDOWS then
+					table.insert(
+						clangd_cmd,
+						"--query-driver=C:/Program Files/mingw-w64/**/bin/gcc.exe,C:/Program Files/mingw-w64/**/bin/g++.exe,C:/**/gcc.exe,C:/**/g++.exe,C:/**/clang.exe,C:/**/clang++.exe"
+					)
+
+					-- Auto-create %LOCALAPPDATA%\clangd\config.yaml with MinGW target if not present
+					local localappdata = os.getenv("LOCALAPPDATA")
+					if localappdata then
+						local clangd_dir = localappdata .. "\\clangd"
+						local clangd_cfg = clangd_dir .. "\\config.yaml"
+						if vim.fn.isdirectory(clangd_dir) == 0 then
+							vim.fn.mkdir(clangd_dir, "p")
+						end
+						if vim.fn.filereadable(clangd_cfg) == 0 then
+							local f = io.open(clangd_cfg, "w")
+							if f then
+								f:write("CompileFlags:\n  Add: [--target=x86_64-w64-mingw32]\n")
+								f:close()
+							end
+						end
+					end
+				end
+
+				local clangd_capabilities = vim.tbl_deep_extend("force", capabilities, {
+					offsetEncoding = { "utf-16" },
+				})
+
+				vim.lsp.config("clangd", {
+					cmd = clangd_cmd,
+					capabilities = clangd_capabilities,
 				})
 
 				-------------------------------------------------------
