@@ -1218,25 +1218,11 @@ require("lazy").setup({
 					"mason-org/mason.nvim",
 					opts = {},
 				},
-				{
-					"mason-org/mason-lspconfig.nvim",
-					opts = {},
-				},
-				{
-					"WhoIsSethDaniel/mason-tool-installer.nvim",
-				},
+				"mason-org/mason-lspconfig.nvim",
+				"WhoIsSethDaniel/mason-tool-installer.nvim",
 			},
 
 			config = function()
-				-------------------------------------------------------
-				-- Mason
-				-------------------------------------------------------
-				local mason = safe_require("mason")
-
-				if mason then
-					mason.setup()
-				end
-
 				-------------------------------------------------------
 				-- LSP servers
 				-------------------------------------------------------
@@ -1398,12 +1384,7 @@ require("lazy").setup({
 
 				mason_lspconfig.setup({
 					ensure_installed = servers,
-
-					automatic_enable = {
-						exclude = {
-							"jdtls",
-						},
-					},
+					automatic_enable = servers,
 				})
 
 				-------------------------------------------------------
