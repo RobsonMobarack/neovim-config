@@ -1194,8 +1194,8 @@ require("lazy").setup({
 			keys = {
 				{ "<leader>xx", "<cmd>Trouble diagnostics toggle<cr>", desc = "Diagnostics (Trouble)" },
 				{
-					"<leader>xX",
-					"<cmd>Trouble diagnostics toggle filter.buf=0<cr>",
+					"<leader>xb",
+					"<cmd>Trouble diagnostics toggle focus=false filter.buf=0<cr>",
 					desc = "Buffer Diagnostics (Trouble)",
 				},
 				{ "<leader>cs", "<cmd>Trouble symbols toggle focus=false<cr>", desc = "Symbols (Trouble)" },
@@ -1326,7 +1326,8 @@ require("lazy").setup({
 					},
 
 					init_options = {
-						checkWhileTyping = true,
+						logLevel = "warn",
+						checkWhileTyping = false,
 						diagnosticSeverity = "information",
 					},
 				})

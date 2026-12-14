@@ -75,6 +75,20 @@ function M.setup()
 	})
 
 	-----------------------------------------------------------
+	-- Diagnostic keymaps
+	-----------------------------------------------------------
+
+	vim.keymap.set("n", "<leader>xf", function()
+		diagnostic.open_float({
+			scope = "line",
+			focusable = true,
+		})
+	end, {
+		desc = "Show line diagnostics",
+		silent = true,
+	})
+
+	-----------------------------------------------------------
 	-- Diagnostic commands
 	-----------------------------------------------------------
 
