@@ -70,6 +70,12 @@ vim.opt.undofile = true
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
 
+---------------------------------------------------------------
+-- =============== Diagnostics ================================
+---------------------------------------------------------------
+
+require("config.diagnostics").setup()
+
 -- block provider
 vim.g.loaded_node_provider = 0
 vim.g.loaded_python3_provider = 0
@@ -1200,6 +1206,16 @@ require("lazy").setup({
 				},
 				{ "<leader>xL", "<cmd>Trouble loclist toggle<cr>", desc = "Location List (Trouble)" },
 				{ "<leader>xQ", "<cmd>Trouble qflist toggle<cr>", desc = "Quickfix List (Trouble)" },
+				{
+					"<leader>xe",
+					"<cmd>Trouble diagnostics toggle filter.severity=vim.diagnostic.severity.ERROR<cr>",
+					desc = "Errors (Trouble)",
+				},
+				{
+					"<leader>xs",
+					"<cmd>DiagnosticSummary<cr>",
+					desc = "Diagnostic Summary",
+				},
 			},
 		},
 
@@ -1435,16 +1451,6 @@ require("lazy").setup({
 						},
 					})
 				end
-
-				-------------------------------------------------------
-				-- Diagnostics
-				-------------------------------------------------------
-				vim.diagnostic.config({
-					virtual_text = false,
-					signs = true,
-					underline = true,
-					update_in_insert = false,
-				})
 			end,
 		},
 
@@ -1564,11 +1570,6 @@ end, { noremap = true, silent = false, desc = "Compile & run C (Auto-detect OS)"
 
 -- Force edges on Hover (Shift+K) and Signature Help
 local _border = "rounded"
-
--- 1. Force edges on floating diagnostic windows
-vim.diagnostic.config({
-	float = { border = _border },
-})
 
 -- 2. Hack to ensure borders in windows that use the standard open_floating_preview API
 -- This addresses cases where plugins use the LSP utility function directly.
