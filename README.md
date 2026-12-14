@@ -1,89 +1,217 @@
 # My Personal Neovim Configuration
 
-This repository contains my personal and opinionated Neovim configuration. The goal is to create a tailored development environment that is optimized for my workflow across a wide variety of programming languages, with a strong focus on stability and performance.
+A modular, personal Neovim configuration for development on Windows, Linux and macOS. It favors native Neovim APIs, reproducible plugin revisions and explicit language-specific configuration.
 
-This setup is built from the ground up to be my own, reflecting the tools and settings I prefer for daily development tasks.
+> Under active development. The modular configuration has been exercised on Windows 11 with Neovim 0.12.5. Linux and macOS are target platforms, but their end-to-end validation is still pending.
 
-> **Note**: This configuration is currently under active development. Feel free to explore, but be aware that breaking changes may occur as I continue to refine it.
+## Features
 
-## ✨ Features
+- Native LSP configuration using `vim.lsp.config()` and Mason for language servers and development tools.
+- Blink.cmp and LuaSnip for completion and snippets, plus Neogen for documentation generation.
+- Tree-sitter highlighting, indentation and folding; custom filetype detection for Angular templates.
+- Telescope and FzfLua for navigation and search; Neo-tree for file exploration; Trouble for diagnostics and lists.
+- Gruvbox, transparency and rounded floating windows.
+- none-ls formatting on save with Prettierd (or Prettier fallback) and StyLua. Markdown is excluded from the Prettier source.
+- nvim-jdtls with project-specific workspaces, optional Lombok discovery, and Java debug/test extensions.
+- nvim-dap and nvim-dap-ui with configurations for C/C++, Java, Python, Bash and Lua (OSV). See known limitations below.
+- Neogit and Diffview for Git workflows.
+- Avante.nvim (personal fork) for optional AI-assisted development using environment variables for provider credentials.
 
-- **🤖 AI-Powered Development**: Integrated with **Avante.nvim** to provide intelligent code generation, refactoring, and chat, supporting multiple providers out of the box (OpenRouter, Gemini, Groq).
-- **🚀 Blazing Fast Autocompletion**: Powered by **Blink.cmp** for lag-free, snippet-rich autocompletion without the overhead of older plugins.
-- **🛠️ Robust LSP & Formatting Setup**:
-  - Native LSP (`nvim-lspconfig`) leveraging the **new Neovim 0.11 API**.
-  - `Mason` for effortless auto-installation of language servers, linters, and formatters.
-  - Automatic formatting on save using `none-ls` (Prettier, Stylua).
-- **☕ Java Specialist**: Advanced `nvim-jdtls` configuration with automatic path detection, Hot Code Replace (HCR), debugging (DAP), testing support, and Lombok integration.
-- **🐛 Advanced Debugging (DAP)**: Full debug adapter protocol integration with UI panels (`nvim-dap-ui`) for:
-  - **Java**
-  - **C/C++** (`codelldb`)
-  - **Lua** (`one-small-step-for-vimkind` for OSV Neovim plugin debugging)
-- **🌐 Web Dev Ready**: Optimized for Angular/Ionic (custom workspace injection), React, and generic TypeScript/JavaScript workflows.
-- **🔍 Git & Navigation**:
-  - **Telescope**: Powerful fuzzy finder for files, live grep, buffers, and LSP symbols.
-  - **Neogit**: A Magit-like integrated Git interface.
-  - **Neo-tree**: A feature-rich file explorer with git and diagnostic integration.
-  - **nvim-window-picker**: Easily jump between complex split layouts.
-- **🎨 Modern UI/UX**:
-  - **Visuals**: `Gruvbox` theme with consistent rounded borders for all floating windows (Hover, Diagnostics, Completion).
-  - **Trouble.nvim**: A beautiful panel for listing diagnostics, references, and quickfixes.
-  - Native **Inlay Hints** and **Signature Help**.
-- **⚡ Productivity**:
-  - **Auto-Compile C**: Quick save, build, and run for C files with `<F5>`.
-  - **Neogen**: Automated docstring and Javadoc generation.
+## Requirements
 
-## 🛠️ Supported Languages & Tools
+Use Neovim **0.12 or newer**. Install Git, curl and tar and use a Nerd Font for the UI. For search, install ripgrep (`rg`), fd (or `fdfind`) and fzf.
 
-This configuration is optimized to work with the following languages out of the box:
+Tree-sitter parser installation requires a compatible `tree-sitter` CLI and native build tools. Mason packages may require additional archive tools, language runtimes or package managers. Install only the toolchains needed for your projects.
 
-**Primary Support (LSP + Treesitter + Formatting):**
-`lua` `typescript` `javascript` `angular` `java` `python` `go` `c` `cpp` `html` `css/scss` `json` `yaml` `bash` `sql` `dockerfile`
+| Workflow | External tools |
+| --- | --- |
+| Native compilation | C/C++ compiler, make as needed; CMake/Ninja for CMake projects |
+| JavaScript/TypeScript | Node.js and npm |
+| Python | Python, pip and venv support |
+| Java | JDK compatible with your JDTLS release, JDTLS on PATH; Maven or Gradle/wrapper as appropriate |
+| Go | Go toolchain |
+| Rust preparation | Rustup, rustc and Cargo; Rust-specific editor support is a subsequent step |
+| Windows archives/builds | PowerShell and 7-Zip as needed |
+| Linux/macOS archives | unzip as needed |
 
-**Tools:**
-`eslint_d` `prettierd` `gotestsum` `cspell` `clangd`
+A tool's presence on PATH is not proof that its version or compiler environment is compatible. Use `:checkhealth config` to inspect the tools detected by this configuration.
 
-## 🚀 Installation
+## Installation
 
-**Prerequisites:**
+Close Neovim first and back up any existing configuration to an unused destination. The following examples assume the default application name (`nvim`) and standard directories. If `NVIM_APPNAME` or XDG variables are customized, use the paths reported by `vim.fn.stdpath()` instead.
 
-- **Neovim v0.11+** (This configuration utilizes the latest native LSP APIs from 0.11. *Note: 0.12 may present instabilities at the moment*).
-- **Git**
-- A **Nerd Font** (e.g., JetBrainsMono Nerd Font)
-- **Build Tools**: `gcc` (or `clang`), `make`, `unzip`, `npm`, `pip` (needed for Mason to build servers).
-- **Java**: JDK 17+ or 21+ (required for `jdtls`).
+### Windows (PowerShell)
 
-### Steps
+```powershell
+$config = Join-Path $env:LOCALAPPDATA 'nvim'
+if (Test-Path -LiteralPath $config) {
+    Move-Item -LiteralPath $config -Destination "$config.bak-$(Get-Date -Format yyyyMMdd-HHmmss)" -ErrorAction Stop
+}
+git clone https://github.com/RobsonMobarack/neovim-config.git $config
+nvim
+```
 
-1.  **Backup your existing Neovim configuration (if any):**
+### Linux and macOS (POSIX shell)
 
-    ```bash
-    # Make a backup of your current nvim folder
-    # Linux/Mac
-    mv ~/.config/nvim ~/.config/nvim.bak
-    
-    # Windows (PowerShell)
-    mv $env:LOCALAPPDATA\nvim $env:LOCALAPPDATA\nvim.bak
-    ```
+```sh
+config="${XDG_CONFIG_HOME:-$HOME/.config}/nvim"
+if [ -e "$config" ]; then
+    mv "$config" "$config.bak-$(date +%Y%m%d-%H%M%S)" || exit 1
+fi
+git clone https://github.com/RobsonMobarack/neovim-config.git "$config"
+nvim
+```
 
-2.  **Clone this repository:**
+These commands do not delete the existing Neovim data directory. To install a specific development branch, add `--branch <branch-name>` to the clone command, provided that branch is available on the remote.
 
-    **Linux/Mac:**
-    ```bash
-    git clone https://github.com/RobsonMobarack/neovim-config.git ~/.config/nvim
-    ```
+On first launch, the bootstrap installs lazy.nvim if necessary. The plugin manager installs missing plugins, and Mason installs configured servers/tools when its setup runs (including when opening a file). Allow these operations to finish and restart Neovim if necessary. `:Lazy restore` restores plugin revisions from the tracked `lazy-lock.json`; this file does not pin external Mason packages, compilers or the first bootstrap clone of Lazy itself.
 
-    **Windows:**
-    ```powershell
-    git clone https://github.com/RobsonMobarack/neovim-config.git $env:LOCALAPPDATA\nvim
-    ```
+Run these commands **inside Neovim**:
 
-3.  **Launch Neovim:**
+```vim
+:checkhealth config
+:checkhealth lazy
+:checkhealth mason
+:checkhealth nvim-treesitter
+```
 
-    ```bash
-    nvim
-    ```
+For active LSP clients, open a source file in a real project and run:
 
-    On the first launch, `lazy.nvim` will automatically install all the plugins, and `Mason` will begin installing the LSP servers. Once it's done, restart Neovim to ensure everything is loaded correctly.
+```vim
+:checkhealth vim.lsp
+```
 
-Enjoy your new setup!
+## Repository layout
+
+```text
+init.lua                          # Entry point and initialization order
+lazy-lock.json                    # Plugin revisions
+.gitattributes                    # Cross-platform line endings
+Neovim Cheat Sheet.md             # Keymaps and commands
+lua/
+  core/
+    platform.lua                  # OS and architecture detection
+    utils.lua                     # Protected module loading
+  config/
+    options.lua                   # Editor options, filetypes and providers
+    keymaps.lua                   # Global keymaps and compile/run shortcut
+    autocmds.lua                  # LspAttach and buffer-local mappings
+    bootstrap.lua                 # Lazy bootstrap
+    diagnostics.lua               # Diagnostic display and summary command
+    health.lua                    # :checkhealth config
+    lsp/
+      clangd.lua                  # C/C++ language server
+      codebook.lua                # Code-aware spelling diagnostics
+      eslint.lua                  # ESLint language server
+      java.lua                    # JDTLS initialization and workspaces
+  plugins/
+    init.lua                      # Explicit ordered composition of specs
+    ai.lua
+    completion.lua
+    debugging.lua
+    editor.lua
+    formatting.lua
+    git.lua
+    lsp.lua                       # Mason and native LSP orchestration
+    navigation.lua
+    treesitter.lua
+    ui.lua
+```
+
+### Initialization and conventions
+
+`init.lua` loads editor options, diagnostics, providers, keymaps, LSP autocommands and the Lazy bootstrap before passing the ordered specification list from `lua/plugins/init.lua` to Lazy. Compile/run mappings and the floating-window override follow plugin setup.
+
+- Put reusable, plugin-independent helpers in `lua/core/`.
+- Keep editor-wide settings in `lua/config/` and plugin specs in `lua/plugins/`.
+- Configure individual language servers in `lua/config/lsp/`, before Mason enables them.
+- Preserve the independent Java initialization path through nvim-jdtls and its Java FileType event. Do not also enable JDTLS through Mason LSPConfig.
+- Use `vim.fn.stdpath()`, `vim.fs.joinpath()` and `vim.uv` for portable filesystem operations where applicable.
+- Keep personal experiments, credentials and generated files out of commits.
+
+## Language support
+
+| Language or workflow | Configured server |
+| --- | --- |
+| Lua | `lua_ls` |
+| TypeScript / JavaScript | `ts_ls` |
+| Angular | `angularls` |
+| HTML | `html`, `emmet_ls` (where applicable) |
+| CSS / SCSS | `cssls`, `cssmodules_ls` (where applicable) |
+| ESLint projects | `eslint` |
+| C / C++ | `clangd` |
+| CMake | `cmake` |
+| Java | `jdtls` (external installation) |
+| Python | `pyright` |
+| Go | `gopls` |
+| Bash | `bashls` |
+| JSON / YAML | `jsonls`, `yamlls` |
+| Docker | `dockerls`, `docker_compose_language_service` |
+| Spelling in selected filetypes | `codebook` |
+
+Mason LSPConfig manages the 18 servers in `lua/plugins/lsp.lua`. A server attaches only when its filetype, root and runtime conditions are met. Tree-sitter also installs parsers for SQL, Markdown and other configured filetypes; parser support does not imply an LSP or formatter is configured.
+
+### TypeScript tests
+
+If Vitest globals such as `it` and `expect` are reported as unknown despite successful project type checking, inspect the application and test `tsconfig` files and their references. This is a project configuration issue, not necessarily a Neovim or ESLint failure. Do not hide TypeScript diagnostics globally to work around it.
+
+### Java
+
+The current JDTLS launcher discovery supports the existing Windows Scoop layout and attempts standard installations on other systems. It uses a workspace name derived from the project root and a hash of its normalized path. The Java Test and Java Debug Adapter extensions come from Mason; two non-OSGi JARs are excluded from the Java Test bundles. Extension compatibility and optional Lombok handling still require verification (see below).
+
+### AI provider configuration (optional)
+
+Avante uses the personal fork declared in `lua/plugins/ai.lua`. Configure credentials outside the repository using `GEMINI_API_KEY`, `OPENROUTER_API_KEY` or `GROQ_API_KEY`, depending on the selected provider. Review provider/model availability and avoid sharing sensitive project data without authorization.
+
+## Keymaps and daily use
+
+The leader key is `Space`. See [Neovim Cheat Sheet](Neovim%20Cheat%20Sheet.md) for the full mapping reference.
+
+| Key / command | Action |
+| --- | --- |
+| `Space s` | Save |
+| `Space ee` | Neo-tree |
+| `Space ff`, `Space fg` | Telescope files / live grep |
+| `Space zf`, `Space zg` | FzfLua files / live grep |
+| `Space zk`, `Space zz` | FzfLua keymaps / picker catalog |
+| `Space xx`, `Space xb` | Trouble diagnostics / current buffer |
+| `Space xe`, `Space xf`, `Space xs` | Errors / line float / summary |
+| `Space xl`, `Space xq` | Location list / quickfix |
+| `gd`, `K`, `Space rn` | Definition / hover / rename (LSP buffers) |
+| `Space f` | Manual LSP formatting (shares a prefix with Telescope) |
+| `:DiagnosticSummary` | Diagnostic counts by source |
+| `:Lazy` / `:Mason` | Plugin / tool management |
+
+The F5 shortcut is currently intended for simple C files; its shell and path handling has known limitations. It is not a general CMake or Rust build command.
+
+## Maintenance and validation
+
+From the configuration directory, check Lua syntax without executing plugin setup:
+
+```sh
+nvim --headless -u NONE -i NONE -n -c "lua assert(loadfile('init.lua')); for _, f in ipairs(vim.fn.glob('lua/**/*.lua', true, true)) do if vim.fs.basename(f) ~= 'command_tracker.lua' then assert(loadfile(f)) end end; print('Lua syntax: OK')" -c "qa!"
+```
+
+Check the plugin composition (27 top-level specs at this stage):
+
+```sh
+nvim --headless -c "lua assert(#require('plugins') == 27); print('Plugin specifications: OK')" -c "qa!"
+```
+
+Run the health checks, test real projects for the languages you use, and review `git diff --check` before committing. Headless startup and syntax checks are useful but do not replace functional validation.
+
+Use `:Lazy update` deliberately and review the lockfile diff. To avoid mixing changes, update plugins separately from structural refactoring.
+
+## Known limitations and planned work
+
+- Linux and macOS end-to-end validation and CI are pending.
+- Codebook 0.4.1 has reproduced dictionary download failures outside Neovim on the tested Windows setup; cached spelling checks can still work.
+- A Prettierd daemon has been observed holding the Windows LSP log open after Neovim exits. The cause of the retained file handle is not yet established.
+- The Java Test OSGi conflict was observed before a JDTLS upgrade; successful test debugging after that upgrade is not yet confirmed. Optional Lombok arguments and other installation layouts need review.
+- CodeLLDB currently uses a legacy Mason API; C/C++ debugging and Rust debugging need follow-up validation/fixes.
+- LuaSnip's optional native regex build, C compile/run shell handling and overlapping format/search keymaps are planned for review.
+- Rust LSP, parser integration, formatting and debugging are planned as the next language-support phase.
+
+## License
+
+See [LICENSE](LICENSE).
