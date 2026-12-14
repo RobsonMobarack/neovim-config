@@ -1236,6 +1236,30 @@ require("lazy").setup({
 		},
 
 		-----------------------------------------------------------
+		-- FzfLua: independent fuzzy finder shortcuts
+		-----------------------------------------------------------
+		{
+			"ibhagwan/fzf-lua",
+			cmd = "FzfLua",
+			keys = {
+				{ "<leader>zf", "<cmd>FzfLua files<cr>", desc = "FzfLua: Find files" },
+				{ "<leader>zg", "<cmd>FzfLua live_grep<cr>", desc = "FzfLua: Search project text" },
+				{ "<leader>zw", "<cmd>FzfLua grep_cword<cr>", desc = "FzfLua: Search word under cursor" },
+				{ "<leader>zb", "<cmd>FzfLua buffers<cr>", desc = "FzfLua: Find open buffers" },
+				{ "<leader>zo", "<cmd>FzfLua oldfiles<cr>", desc = "FzfLua: Find recent files" },
+				{ "<leader>zl", "<cmd>FzfLua blines<cr>", desc = "FzfLua: Find lines in current buffer" },
+				{ "<leader>zr", "<cmd>FzfLua resume<cr>", desc = "FzfLua: Resume previous picker" },
+				{ "<leader>zk", "<cmd>FzfLua keymaps<cr>", desc = "FzfLua: Find keymaps" },
+				{ "<leader>zz", "<cmd>FzfLua builtin<cr>", desc = "FzfLua: List available pickers" },
+				{ "<leader>zh", "<cmd>FzfLua helptags<cr>", desc = "FzfLua: Find help tags" },
+				{ "<leader>zd", "<cmd>FzfLua diagnostics_workspace<cr>", desc = "FzfLua: Find diagnostics" },
+				{ "<leader>zs", "<cmd>FzfLua lsp_document_symbols<cr>", desc = "FzfLua: Find document symbols" },
+				{ "<leader>zc", "<cmd>FzfLua command_history<cr>", desc = "FzfLua: Find command history" },
+				{ "<leader>zt", "<cmd>FzfLua git_status<cr>", desc = "FzfLua: Find Git changes" },
+			},
+		},
+
+		-----------------------------------------------------------
 		-- Telescope: fuzzy finder for files and symbols
 		-----------------------------------------------------------
 		{
