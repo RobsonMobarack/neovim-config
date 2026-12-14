@@ -1,7 +1,16 @@
 # **Neovim Cheat Sheet**
 
-**Author:** Robson Mobarack  
-**Leader Key:** \<Space\> (Spacebar)
+**Author:** Robson Mobarack
+
+**Leader Key:** `<Space>` (Spacebar) · **Local Leader:** `\` (backslash)
+
+**Target:** Neovim 0.12+, Windows / Linux / macOS
+
+This reference distinguishes custom configuration mappings, native commands, and plugin defaults. Plugin defaults can vary with version, filetype, and the active window. Commands starting with `:` are entered inside Neovim in Normal mode, not in PowerShell or Bash. `<Space> zf` means press Space, then z, then f.
+
+Use `:FzfLua keymaps` to search the actual loaded mappings and `:verbose nmap <leader>` to inspect their origin. Some lazy-loaded or buffer-local mappings only appear after opening the relevant file or plugin.
+
+**Quick index:** [Custom bindings](#1-custom-bindings-editor--compilation) · [Java](#2-java-development-jdtls--dap) · [Debugging](#3-advanced-debugging--ui-nvim-dap--dap-ui) · [LSP](#4-lsp-language-server-protocol) · [Telescope](#7-search-telescope) · [Diagnostics](#8-diagnostics--symbols-trouble) · [FzfLua](#13-fzflua--fuzzy-navigation-and-search) · [Native editing](#14-native-editing-and-navigation) · [Plugin operations](#15-plugin-and-lsp-operations) · [Health checks](#16-health-checks-and-mapping-discovery)
 
 ---
 
@@ -13,22 +22,22 @@ Manual shortcuts configured for window management and code execution.
 | :--- | :--- | :--- |
 | **\<Space\> s** | `:write` | Saves the current file. |
 | **\<Space\> h** | `:noh` | Clears the highlight from the last search. |
-| **\<F5\>** | Run C | **Cross-Platform:** Saves, compiles with `gcc`, and executes the binary (detects Windows/Linux automatically). |
+| **\<F5\>** | Run C | Saves, compiles a single C file using `gcc -g`, then runs it. Windows and Unix branches exist; paths with spaces and other shell edge cases are not yet handled. |
 | **\<C-h/j/k/l\>** | `wincmd` | Moves focus to the left/bottom/top/right window (Linux/Mac only). |
 
 ## **2. Java Development (JDTLS & DAP)**
 
-Specific commands for Java development (active only in `.java` buffers).
+Java development commands. `jo`, `jt`, and `jn` are buffer-local when JDTLS attaches; `dr`, `dq`, `jb`, and `jh` are global mappings intended for debugging or Java use. Test debugging requires working Java Test bundles.
 
 | Keymap | Action (Lua) | Description |
 | :--- | :--- | :--- |
 | **\<Space\> jo** | `jdtls.organize_imports` | Organizes imports for the current class. |
-| **\<Space\> jt** | `jdtls.test_class` | Runs unit tests for the current **class**. |
-| **\<Space\> jn** | `jdtls.test_nearest_method` | Runs the test for the **method** closest to the cursor. |
+| **\<Space\> jt** | `jdtls.test_class` | Starts test debugging for the current **class**. |
+| **\<Space\> jn** | `jdtls.test_nearest_method` | Starts debugging the test method nearest the cursor. |
 | **\<Space\> dr** | `dap.continue` | **Run/Debug:** Starts or continues debugging the main class. |
 | **\<Space\> dq** | `dap.terminate` | **Terminate the application** / Java debug session. |
-| **\<Space\> jb** | `jdtls.compile` | **Forces incremental compilation** of the file (Generates `.class`). |
-| **\<Space\> jh** | `session:request` | Injects Hot Code Replace directly into the JVM (**Live Reload**). |
+| **\<Space\> jb** | `jdtls.compile` | Requests incremental compilation through JDTLS. |
+| **\<Space\> jh** | `session:request` | Requests Hot Code Replace in an active compatible DAP session. |
 
 > [!TIP]
 > **Ideal Workflow:** Press `<leader>dr` to start the app. Make your edits, save, and press `<leader>jh` to apply HotSwap. When finished, press `<leader>dq` to properly close the application and free the JVM.
@@ -42,7 +51,9 @@ Commands to inspect and control the step-by-step execution of your application.
 | **\<Space\> dt** | **Toggle UI** | Manually opens or closes the Debugger visual panels (Variables, Stack, etc.). |
 | **\<Space\> db** | **Toggle Breakpoint** | Toggles a red breakpoint on the line. When the app reaches here, execution freezes. |
 | **\<Space\> dB** | **Cond. Breakpoint** | Same as above, but opens an input for you to type an expression (e.g., `i == 10`). It only pauses if true. |
-| **\<Space\> dx** | **Clear Breakpoints** | Removes all breakpoints from the project at once. |
+| **\<Space\> dx** | **Clear Breakpoints** | Clears the breakpoints registered with nvim-dap. |
+| **`<F9>` / `<Space> dc`** | Start / Continue | Starts a DAP session or resumes execution. |
+| **`<Space> ds`** | Start OSV | Starts the Lua debug server on port 8086 in this Neovim instance. |
 | **\<F10\> or \<Space\> do** | **Step Over** | Executes the current line and jumps to the next. If it's a method call, it executes it silently without entering. |
 | **\<F11\> or \<Space\> di** | **Step Into** | If the line is a method call in your code, it "enters" that method so you can debug inside it. |
 | **\<F12\> or \<Space\> du** | **Step Out (Up)** | If you entered a method by mistake, this instantly executes the rest of it and returns you to the caller. |
@@ -59,15 +70,15 @@ Commands active when a language server is attached to the buffer.
 | **\<C-i\>** | | Jump forward to the definition again. |
 | **K** | `buf.hover` | Displays floating documentation about the symbol. |
 | **\<C-k\>** | `signature_help` | Displays signature help for functions/methods while typing parameters (Insert Mode). |
-| **gr** | `buf.references` | Lists all references of the symbol in the project. |
-| **\<Space\> rn** | `buf.rename` | Renames the symbol under the cursor across the entire project. |
+| **gr** | `buf.references` | Requests references from the attached language server(s). |
+| **\<Space\> rn** | `buf.rename` | Requests a semantic rename; scope depends on the language server. |
 | **\<Space\> ca** | `buf.code_action` | Shows code actions (Quick Fix, Refactor, Imports). |
 | **\<Space\> f** | `buf.format` | Formats the current buffer (via LSP or `none-ls`). |
 | **\<Space\> ih** | `inlay_hint` | Toggles the display of inlay hints in the current buffer. |
 
 ## **5. Generators & Autocompletion (Blink.cmp & Neogen)**
 
-You migrated from `nvim-cmp` to `blink.cmp`. Your configuration ensures that `<Tab>` only navigates the list without accidentally inserting text.
+Blink.cmp is the primary completion engine; nvim-cmp is still installed for Avante. Completion is not preselected or automatically inserted while navigating. Tab also handles snippets or falls back to normal behavior.
 
 | Keymap | Context | Description |
 | :--- | :--- | :--- |
@@ -78,7 +89,7 @@ You migrated from `nvim-cmp` to `blink.cmp`. Your configuration ensures that `<T
 
 ## **6. File Explorer (Neo-tree)**
 
-Management of the file and directory tree.
+Management of the file and directory tree. The global mappings are configured locally; internal mappings are plugin defaults (press `?` in the tree to inspect them).
 
 | Keymap (Global) | Description | | Key (Internal) | Description |
 | :--- | :--- | :--- | :--- | :--- |
@@ -93,7 +104,7 @@ Management of the file and directory tree.
 
 ## **7. Search (Telescope)**
 
-Advanced fuzzy search for files, text, and buffers.
+Advanced fuzzy search for files, text, and buffers. Internal mappings are Telescope defaults and may vary by mode or picker.
 
 | Keymap (Global) | Description | Key (Internal) | Description |
 | :--- | :--- | :--- | :--- |
@@ -109,14 +120,21 @@ Structured visualization of code errors and symbols.
 
 | Keymap | Action | Description |
 | :--- | :--- | :--- |
-| **\<Space\> xx** | `diagnostics toggle` | Toggles project diagnostics (errors/warnings). |
-| **\<Space\> xX** | `buffer diagnostics` | Toggles diagnostics for the current buffer. |
+| **\<Space\> xx** | `diagnostics toggle` | Toggles diagnostics currently known to Neovim, including informational entries. |
+| **\<Space\> xb** | `buffer diagnostics` | Toggles diagnostics for the current buffer. |
 | **\<Space\> cs** | `symbols toggle` | Toggles the symbol structure (outline). |
 | **\<Space\> cl** | `lsp toggle` | Toggles LSP definitions and references. |
-| **\<Space\> xL** | `loclist toggle` | Opens the Location List. |
-| **\<Space\> xQ** | `qflist toggle` | Opens the Quickfix List. |
+| **\<Space\> xl** | `loclist toggle` | Opens the Location List. |
+| **\<Space\> xq** | `qflist toggle` | Toggles the Quickfix List. |
+| `<Space> xe` | Error filter | Displays ERROR-level diagnostics only. |
+| `<Space> xf` | `vim.diagnostic.open_float()` | Shows diagnostics on the current line. |
+| `<Space> xs` | `:DiagnosticSummary` | Counts current-buffer diagnostics by source and severity. |
+| `]d` / `[d` | Native | Next / previous diagnostic. |
+| `:DiagnosticSummary` | Custom command | Same summary without using a mapping. |
 
 ## **9. Comments (Comment.nvim)**
+
+The following are plugin/native default bindings rather than explicit custom global mappings; verify with `:verbose nmap gc` if behavior differs.
 
 Tools for code productivity and quick commenting.
 
@@ -134,7 +152,7 @@ Tools for code productivity and quick commenting.
 
 ## **10. Git (Neogit)**
 
-Graphical Git interface inside Neovim.
+Git interface inside Neovim. Internal keys below are plugin defaults; use `?` for the current menu.
 
 **Access:** Type `:Neogit<CR>` (no global shortcut defined).
 
@@ -145,14 +163,14 @@ Graphical Git interface inside Neovim.
 | **s** | Stage | Adds the selected file or hunk to the index. |
 | **u** | Unstage | Removes the selected file or hunk from the index. |
 | **c** | Commit | Opens the window to write the commit message. |
-| **P (Shift+p)** | Push | Executes `git push` to the remote. |
-| **F (Shift+f)** | Pull | Executes `git pull` from the remote. |
+| **P (Shift+p)** | Push | Opens the push menu. |
+| **F (Shift+f)** | Pull | Opens the pull menu. |
 | **?** | Help | Shows all Neogit shortcuts. |
 | **q** | Close | Closes the Neogit window. |
 
 ## **11. Artificial Intelligence (Avante.nvim)**
 
-AI-assisted coding and chat directly in the editor using multiple providers (OpenRouter, Gemini, Groq).
+AI-assisted coding through the configured Avante fork (OpenRouter, Gemini, Groq). These mappings were documented in the original cheat sheet and are plugin-provided, not explicitly registered by this repository; verify against the loaded fork with `:FzfLua keymaps`.
 
 | Keymap | Context | Description |
 | :--- | :--- | :--- |
@@ -170,12 +188,219 @@ AI-assisted coding and chat directly in the editor using multiple providers (Ope
 Tools that operate without direct shortcuts.
 
 - **nvim-autopairs:** Automatically closes parentheses, brackets, and quotes.
-- **none-ls:** Formatting on save and linters (Prettier, Eslint, Stylua).
+- **none-ls:** Formatting on save via Prettierd (or Prettier fallback) and StyLua; Markdown is excluded from Prettier formatting here. ESLint is configured separately as an LSP.
 - **nvim-treesitter:** Advanced syntax highlighting and indentation.
 - **indent-blankline:** Visual indentation guides.
 - **nvim-lsp-file-operations:** Updates imports in other files when renaming via Neo-tree.
 - **nvim-window-picker:** When opening a file via Neo-tree with multiple splits, prompts you to type a letter over the target window.
 - **lazydev.nvim:** Configures Lua LSP to understand the Neovim API, ensuring autocompletion while editing `init.lua`.
+
+## 13. FzfLua — fuzzy navigation and search
+
+FzfLua is already a dependency of Avante. The custom shortcuts below give it its own `z` family; Telescope retains its `f` mappings. All shortcuts are Normal mode. Search starts in the current working directory unless a picker is given another directory; use `:pwd` to check it.
+
+| Custom key | Command | Purpose |
+| --- | --- | --- |
+| `<Space> zf` | `:FzfLua files` | Find files. |
+| `<Space> zg` | `:FzfLua live_grep` | Search project text. |
+| `<Space> zw` | `:FzfLua grep_cword` | Search word under cursor. |
+| `<Space> zb` | `:FzfLua buffers` | Find open buffers. |
+| `<Space> zo` | `:FzfLua oldfiles` | Find recent files. |
+| `<Space> zl` | `:FzfLua blines` | Find lines in current buffer. |
+| `<Space> zr` | `:FzfLua resume` | Resume previous picker. |
+| `<Space> zk` | `:FzfLua keymaps` | Find keymaps. |
+| `<Space> zz` | `:FzfLua builtin` | List available pickers. |
+| `<Space> zh` | `:FzfLua helptags` | Find help tags. |
+| `<Space> zd` | `:FzfLua diagnostics_workspace` | Find diagnostics. |
+| `<Space> zs` | `:FzfLua lsp_document_symbols` | Find document symbols. |
+| `<Space> zc` | `:FzfLua command_history` | Find command history. |
+| `<Space> zt` | `:FzfLua git_status` | Find Git changes. |
+
+### More pickers (no custom mapping required)
+
+| Command | Use |
+| --- | --- |
+| `:FzfLua grep` | Enter a search pattern, then narrow the matches. |
+| `:FzfLua live_grep_glob` | Restrict content search by filename pattern. |
+| `:FzfLua lines` | Find text across loaded buffers. |
+| `:FzfLua tabs` | Navigate between tab pages. |
+| `:FzfLua treesitter` | Browse symbols from the current syntax tree. |
+| `:FzfLua git_files` | Select tracked files. |
+| `:FzfLua git_diff` | Browse changed files. |
+| `:FzfLua git_commits` | Inspect repository history. |
+| `:FzfLua git_bcommits` | Inspect current-file history. |
+| `:FzfLua git_blame` | Inspect line authorship. |
+| `:FzfLua git_branches` | Browse and switch branches. |
+| `:FzfLua git_stash` | Browse stashes. |
+| `:FzfLua lsp_references` | Browse usages of the symbol at the cursor. |
+| `:FzfLua lsp_definitions` | Browse definition locations. |
+| `:FzfLua lsp_implementations` | Browse implementation locations. |
+| `:FzfLua lsp_workspace_symbols` | Find symbols through an attached LSP. |
+| `:FzfLua lsp_code_actions` | Choose available code actions. |
+| `:FzfLua diagnostics_document` | Browse diagnostics in the current document. |
+| `:FzfLua quickfix` / `:FzfLua loclist` | Browse existing result lists. |
+| `:FzfLua commands` | Discover Ex commands. |
+| `:FzfLua search_history` | Browse previous search patterns. |
+| `:FzfLua marks` / `:FzfLua jumps` | Navigate recorded positions. |
+| `:FzfLua registers` | Inspect stored register contents. |
+| `:FzfLua nvim_options` | Inspect or change editor options. |
+| `:FzfLua dap_breakpoints` | Inspect DAP breakpoints. |
+| `:FzfLua dap_configurations` | Choose a debug configuration. |
+
+Git, options, commands, and keymaps pickers can perform actions rather than just display data. In particular, Enter in the Git commits picker can check out a commit; inspect the picker help before accepting a selection. LSP and DAP pickers require their respective integrations.
+
+### Inside a file or grep picker (upstream defaults)
+
+| Key | Action |
+| --- | --- |
+| `Ctrl+j` / `Ctrl+k` or arrows | Move through results (where supported). |
+| `Enter` | Open one selected entry; multiple entries may go to quickfix. |
+| `Ctrl+s` | Open a horizontal split. |
+| `Ctrl+v` | Open a vertical split. |
+| `Ctrl+t` | Open a tab page. |
+| `Alt+q` | Send selection to quickfix. |
+| `Alt+h` | Toggle hidden files where supported. |
+| `Alt+i` | Toggle ignore rules where supported. |
+| `Ctrl+g` | Switch grep/live-grep modes in supported search pickers. |
+| `F1` | Show picker help. |
+| `Esc` | Close the picker under the usual defaults. |
+
+The exact actions vary by picker and terminal; use F1 to check before executing an unfamiliar action.
+
+### Examples
+
+```vim
+:FzfLua live_grep
+:FzfLua files
+:lua require('fzf-lua').live_grep({ search = 'diagnostic' })
+:lua require('fzf-lua').files({ cwd = vim.fn.stdpath('config') })
+```
+
+- Find a TypeScript method by name: `Space zg`, type the name, then Enter.
+- Search for the identifier under the cursor: `Space zw`.
+- Reopen the previous picker: `Space zr`.
+- Find a mapping by its description: `Space zk`, type `Debug` or `Trouble`.
+- Search within TypeScript files: run `:FzfLua live_grep_glob` and use a query such as `diagnostic -- *.ts`.
+- Find all available pickers: `Space zz` (or `:FzfLua builtin`).
+
+Requirements: `fzf`, `rg` for recommended text search, and `fd` for fast file search. Run `:checkhealth config` to inspect the executables on your current platform.
+
+Reference: [FzfLua documentation at the locked revision eabc396](https://github.com/ibhagwan/fzf-lua/blob/eabc3960f3b6748f4d799ab7d5774538b5150f4c/README.md).
+
+## 14. Native editing and navigation
+
+These commands are part of Vim/Neovim, not added by this repository. Unless marked otherwise, use Normal mode. Counts can precede many motions and operators, e.g. `5j`, `3dd`, or `2w`.
+
+| Key | Action |
+| --- | --- |
+| `i` / `a` / `I` / `A` | Insert before/after cursor or at start/end of line. |
+| `o` / `O` | Open a new line below/above. |
+| `v` / `V` / `Ctrl+v` | Character/line/block selection. |
+| `h j k l` | Move left/down/up/right. |
+| `w` / `b` / `e` | Move by words. |
+| `0` / `^` / `$` | Start, first nonblank, end of line. |
+| `gg` / `G` / `42G` | First line, last line, line 42. |
+| `f{char}` / `t{char}` / `;` / `,` | Find character on line and repeat/reverse. |
+| `%` | Jump to a matching delimiter. |
+| `Ctrl+d` / `Ctrl+u` | Scroll half a page down/up. |
+| `zz` / `zt` / `zb` | Position cursor line at center/top/bottom of window. |
+| `u` / `Ctrl+r` | Undo / redo. |
+| `.` | Repeat last change. |
+| `dd` / `yy` / `p` / `P` | Delete line, yank line, paste after/before. |
+| `ciw` / `diw` / `yiw` | Change/delete/yank current word. |
+| `ci"` / `di(` / `yi{` | Operate inside paired delimiters. |
+| `>>` / `<<` / `=` (Visual) | Shift indentation or reindent selection. |
+| `J` | Join lines. |
+| `qa` ... `q` / `@a` / `@@` | Record macro in register a, play, repeat. |
+| `ma` / `'a` / `` `a `` | Set mark a, jump to line/exact position. |
+| `Ctrl+o` / `Ctrl+i` | Older/newer jumplist position. |
+| `za` / `zo` / `zc` / `zR` / `zM` | Toggle/open/close fold, open/close all folds. |
+| `:reg` | Inspect registers. |
+| `:undolist` / `:earlier 5m` / `:later 5m` | Inspect or move through undo history. |
+
+### Search and replacement
+
+| Key or command | Action |
+| --- | --- |
+| `/pattern` / `?pattern` | Forward/backward search. |
+| `n` / `N` | Next/previous match relative to search direction. |
+| `*` / `#` | Search word under cursor forward/backward. |
+| `:%s/old/new/gc` | Replace throughout buffer, confirming each match. |
+| `:s/old/new/g` | Replace on current line (or selected range). |
+| `:vimgrep /pattern/j **/*.lua` | Search matching files into quickfix. |
+| `:copen` / `:cnext` / `:cprevious` | Open/navigate quickfix. |
+| `:lopen` / `:lnext` / `:lprevious` | Open/navigate window-local location list. |
+
+### Files, buffers, windows, and tabs
+
+| Key or command | Action |
+| --- | --- |
+| `:e path` / `:enew` | Edit file / open empty buffer. |
+| `:w` / `:wa` / `:wq` / `:q` | Save, save all, save and quit, quit. |
+| `:ls` / `:b N` / `:bnext` / `:bprevious` | List/switch buffers. |
+| `:bd` | Delete current buffer (will protect unsaved changes by default). |
+| `:split` / `:vsplit` | Split horizontally/vertically. |
+| `Ctrl+w h/j/k/l` | Focus another window; works across OSes. |
+| `Ctrl+w =` / `Ctrl+w o` | Equalize window sizes / close other windows. |
+| `:tabnew` / `gt` / `gT` | New tab / next / previous. |
+| `:pwd` / `:cd path` / `:lcd path` | Inspect/change global or window-local working directory. |
+| `:terminal` / `Ctrl+\ Ctrl+n` | Start terminal / return from terminal mode to Normal mode. |
+
+## 15. Plugin and LSP operations
+
+| Command | Purpose |
+| --- | --- |
+| `:Lazy` / `:Lazy check` | Inspect plugins and available updates. |
+| `:Lazy install` | Install missing plugins. |
+| `:Lazy update` | Intentionally update plugins; review and commit lockfile changes. |
+| `:Lazy restore` | Restore locked plugin revisions. |
+| `:Lazy profile` / `:Lazy log` | Startup profiling / plugin change history. |
+| `:Mason` / `:MasonUpdate` | Manage tools / refresh registries. |
+| `:MasonInstall package` | Install a named Mason package. |
+| `:MasonLog` | View Mason's log. |
+| `:LspInfo` / `:checkhealth vim.lsp` | Inspect servers and LSP status. |
+| `:lua vim.print(vim.lsp.get_clients({bufnr=0}))` | Inspect clients attached to current buffer. |
+| `:lua vim.diagnostic.setqflist()` | Populate quickfix from available diagnostics. |
+| `:lua vim.diagnostic.setloclist()` | Populate current window's location list from buffer diagnostics. |
+| `:JdtCompile full` | Request full Java compilation (JDTLS attached). |
+| `:JdtShowLogs` | Inspect Java server logs. |
+| `:Neogit` / `:DiffviewOpen` / `:DiffviewClose` | Git interface / open or close diff view. |
+| `:DapContinue` / `:DapToggleBreakpoint` | Start/resume debugger / toggle breakpoint. |
+| `:DapTerminate` / `:DapShowLog` | Stop debugging / inspect DAP log. |
+| `:TSUpdate` | Update installed Treesitter parsers; separate from plugin lockfile. |
+| `:Inspect` / `:InspectTree` | Inspect highlights or Treesitter syntax tree. |
+| `:TransparentEnable` / `:TransparentDisable` / `:TransparentToggle` | Change transparency. |
+
+Manual formatting (`Space f`) uses the attached LSP clients, whereas the save-time hook filters to none-ls. The prefix `Space f` also starts Telescope shortcuts, so a short delay can occur in LSP buffers. That existing overlap is not changed here.
+
+## 16. Health checks and mapping discovery
+
+| Command | Purpose |
+| --- | --- |
+| `:checkhealth config` | Custom cross-platform executable checks. |
+| `:checkhealth lazy` | Plugin manager health. |
+| `:checkhealth mason` | External tools and registries. |
+| `:checkhealth nvim-treesitter` | Parser requirements and capabilities. |
+| `:messages` | Review recent editor messages. |
+| `:verbose nmap <leader>` | List leader-based Normal mappings and origins. |
+| `:verbose nmap <leader>z` | Inspect FzfLua mapping family. |
+| `:verbose imap <Tab>` | Inspect Insert mode Tab mapping. |
+| `:verbose autocmd LspAttach` | Inspect LSP attach callbacks. |
+| `:lua vim.print(vim.fn.stdpath('config'))` | Find active config directory. |
+| `:lua vim.print(require('core.platform'))` | Inspect detected platform. |
+| `:lua print(type(require('core.utils').safe_require))` | Verify shared helper is available. |
+| `:lua print(vim.lsp.log.get_filename())` | Find active LSP log. |
+| `:help index` / `:help map` / `:help quickfix` | Native reference documentation. |
+| `:help fzf-lua` / `:FzfLua builtin` | Plugin reference and discoverable pickers. |
+
+For PowerShell, start Neovim first (`nvim`) and enter the `:` commands inside it. To run a Lua query from PowerShell instead, use:
+
+```powershell
+nvim --headless -c "lua vim.print(require('core.platform'))" -c "qa!"
+nvim --headless -c "lua print(type(require('core.utils').safe_require))" -c "qa!"
+```
+
+Configuration references: `init.lua`, `lua/config/keymaps.lua`, `lua/config/autocmds.lua`, `lua/config/diagnostics.lua`, `lua/config/health.lua`, and `lazy-lock.json`. For plugin defaults, consult `:help`, picker help and the runtime mapping list rather than assuming every available mapping is documented here.
 
 ---
 
@@ -184,8 +409,8 @@ Tools that operate without direct shortcuts.
 Since you are using the full ecosystem, here are native Vim commands combined with your extensions that **don't require new shortcuts** but speed up your editing:
 
 - **Block Manipulation (Native Vim):** Vim understands your code structure by braces `{}` and parentheses `()`.
-  - Place the cursor anywhere inside a method and type `vi{` (Visual Inside Braces). It perfectly selects the entire body of the method.
-  - Type `di{` to delete the entire content of the method, leaving only the signature intact.
+  - Place the cursor anywhere inside a method and type `vi{` (Visual Inside Braces). It selects the text inside the surrounding brace pair (not necessarily the entire method if nested).
+  - Type `di{` to delete the entire content of the method, leaving the delimiters intact.
   - Type `yi{` to copy the entire content of the method.
-- **Automatic Renaming (Neo-tree + LSP):** Thanks to `nvim-lsp-file-operations`, when you open Neo-tree (`<Space> ee`), focus on a Java file, and press `r` to rename it, Neovim automatically searches all other project files that imported this class and updates the import and names instantly.
-- **Window Picker:** When you have 3 or more split windows and try to open a new file via Neo-tree, you will notice colored letters appearing over each window. Just type the corresponding letter to open the file exactly where you want, without messing up your current layout.
+- **Automatic Renaming (Neo-tree + LSP):** Thanks to `nvim-lsp-file-operations`, when you open Neo-tree (`<Space> ee`), focus on a Java file, and press `r` to rename it, the file-operations integration can request import updates from a compatible language server. Review the edits; it is not guaranteed for every language or rename.
+- **Window Picker:** When you have 3 or more split windows and try to open a new file via Neo-tree, the picker can show letters over eligible windows. Just type the corresponding letter to open the file exactly where you want, without messing up your current layout.
