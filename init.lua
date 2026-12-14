@@ -13,11 +13,13 @@
 -- =============== OS Detection ===============================
 ---------------------------------------------------------------
 
-local OS_NAME = vim.uv.os_uname().sysname
+local platform = require("core.platform")
 
-local IS_WINDOWS = OS_NAME == "Windows_NT"
-local IS_MAC = OS_NAME == "Darwin"
-local IS_LINUX = OS_NAME == "Linux"
+local OS_NAME = platform.name
+
+local IS_WINDOWS = platform.is_windows
+local IS_MAC = platform.is_macos
+local IS_LINUX = platform.is_linux
 
 ---------------------------------------------------------------
 -- ======================== ENV VARS ==========================
