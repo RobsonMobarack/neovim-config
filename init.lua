@@ -12,10 +12,12 @@
 ---------------------------------------------------------------
 -- =============== OS Detection ===============================
 ---------------------------------------------------------------
--- Detect operating system to handle paths and commands dynamically
-local IS_WINDOWS = vim.fn.has("win32") == 1 or vim.fn.has("win64") == 1
-local IS_MAC = vim.fn.has("macunix") == 1
-local IS_LINUX = not IS_WINDOWS and not IS_MAC
+
+local OS_NAME = vim.uv.os_uname().sysname
+
+local IS_WINDOWS = OS_NAME == "Windows_NT"
+local IS_MAC = OS_NAME == "Darwin"
+local IS_LINUX = OS_NAME == "Linux"
 
 ---------------------------------------------------------------
 -- ======================== ENV VARS ==========================
@@ -61,26 +63,8 @@ vim.opt.timeoutlen = 300 -- Shorter keymap timeout for better UX
 vim.opt.fileformat = "unix"
 vim.opt.fileformats = { "unix", "dos" }
 
--- Persistent undo configuration based on OS
+-- Persistent undo
 vim.opt.undofile = true
-local undo_path = ""
-
-if IS_WINDOWS then
-	undo_path = vim.fn.stdpath("data") .. "/undodir"
-else
-	-- Linux/macOS standard: ~/.vim/undodir or XDG location
-	undo_path = vim.fn.expand("~/.vim/undodir")
-	-- If you prefer the XDG standard on Linux/Mac, uncomment below instead:
-	-- vim.opt.undodir = vim.fn.stdpath("data") .. "/undodir"
-end
-
--- Set the option using the string path
-vim.opt.undodir = undo_path
-
--- Create undo directory if it doesn't exist to avoid errors
-if vim.fn.isdirectory(undo_path) == 0 then
-	vim.fn.mkdir(undo_path, "p")
-end
 
 -- Leader keys (for custom shortcuts)
 vim.g.mapleader = " "
@@ -253,8 +237,9 @@ end
 -- =============== Lazy.nvim Bootstrap ========================
 ---------------------------------------------------------------
 
-local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not (vim.uv or vim.loop).fs_stat(lazypath) then
+local lazypath = vim.fs.joinpath(vim.fn.stdpath("data"), "lazy", "lazy.nvim")
+
+if not vim.uv.fs_stat(lazypath) then
 	local repo = "https://github.com/folke/lazy.nvim.git"
 	vim.fn.system({ "git", "clone", "--filter=blob:none", "--branch=stable", repo, lazypath })
 end
@@ -332,11 +317,10 @@ require("lazy").setup({
 				"rcarriga/nvim-dap-ui",
 			},
 			config = function()
-				-- Resolves the path to the Python interpreter for debugpy installed via Mason
-				local mason_path = vim.fn.stdpath("data") .. "/mason/packages/debugpy/venv/"
+				local venv_path = vim.fs.joinpath(vim.fn.stdpath("data"), "mason", "packages", "debugpy", "venv")
 
-				-- Uses OS detection to access the correct binary
-				local python_path = IS_WINDOWS and (mason_path .. "Scripts/python") or (mason_path .. "bin/python")
+				local python_path = IS_WINDOWS and vim.fs.joinpath(venv_path, "Scripts", "python.exe")
+					or vim.fs.joinpath(venv_path, "bin", "python")
 
 				require("dap-python").setup(python_path)
 			end,
@@ -504,7 +488,7 @@ require("lazy").setup({
 						end
 
 						-- Normalize slashes to forward slashes (/) to avoid Windows backslash hell
-						executable = executable:gsub("\\", "/")
+						executable = vim.fs.normalize(executable)
 
 						-- Windows-specific logic
 						if IS_WINDOWS then
@@ -518,7 +502,7 @@ require("lazy").setup({
 						end
 
 						-- Linux/macOS logic
-						local resolved_path = (vim.uv or vim.loop).fs_realpath(executable)
+						local resolved_path = vim.uv.fs_realpath(executable)
 						if resolved_path then
 							return vim.fn.fnamemodify(resolved_path, ":h:h")
 						end
@@ -539,10 +523,12 @@ require("lazy").setup({
 
 					-- 2. Helper to retrieve extension paths DIRECTLY from filesystem
 					local function get_mason_pkg_path(pkg_name)
-						local mason_root = vim.fn.stdpath("data") .. "/mason/packages/" .. pkg_name
-						if vim.fn.isdirectory(mason_root) == 1 then
-							return mason_root
+						local package_path = vim.fs.joinpath(vim.fn.stdpath("data"), "mason", "packages", pkg_name)
+
+						if vim.fn.isdirectory(package_path) == 1 then
+							return package_path
 						end
+
 						return nil
 					end
 
@@ -605,12 +591,11 @@ require("lazy").setup({
 
 					-- 5. Workspace Directory Setup
 					local project_name = vim.fn.fnamemodify(vim.fn.getcwd(), ":p:h:t")
-					local workspace_dir = vim.fn.stdpath("data") .. "/site/java/workspace-root/" .. project_name
-					if IS_WINDOWS then
-						os.execute("mkdir " .. workspace_dir .. " > nul 2>&1")
-					else
-						os.execute("mkdir -p " .. workspace_dir)
-					end
+
+					local workspace_dir =
+						vim.fs.joinpath(vim.fn.stdpath("data"), "site", "java", "workspace-root", project_name)
+
+					vim.fn.mkdir(workspace_dir, "p")
 
 					-- 6. Load Debug and Test Bundles
 					local bundles = {}
