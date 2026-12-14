@@ -590,10 +590,38 @@ require("lazy").setup({
 					end
 
 					-- 5. Workspace Directory Setup
-					local project_name = vim.fn.fnamemodify(vim.fn.getcwd(), ":p:h:t")
+					-- 5. Workspace Directory Setup
+					local root_markers = {
+						{
+							".git",
+							"mvnw",
+							"gradlew",
+							"pom.xml",
+							"build.gradle",
+							"build.gradle.kts",
+							"settings.gradle",
+							"settings.gradle.kts",
+						},
+					}
 
-					local workspace_dir =
-						vim.fs.joinpath(vim.fn.stdpath("data"), "site", "java", "workspace-root", project_name)
+					local root_dir = vim.fs.root(0, root_markers) or vim.fs.dirname(vim.api.nvim_buf_get_name(0))
+
+					if not root_dir or root_dir == "" then
+						return
+					end
+
+					root_dir = vim.fs.normalize(vim.uv.fs_realpath(root_dir) or root_dir)
+
+					local project_name = vim.fs.basename(root_dir)
+					local project_hash = vim.fn.sha256(root_dir):sub(1, 16)
+
+					local workspace_dir = vim.fs.joinpath(
+						vim.fn.stdpath("data"),
+						"site",
+						"java",
+						"workspace-root",
+						project_name .. "-" .. project_hash
+					)
 
 					vim.fn.mkdir(workspace_dir, "p")
 
@@ -639,13 +667,7 @@ require("lazy").setup({
 							workspace_dir,
 						},
 
-						root_dir = require("jdtls.setup").find_root({
-							".git",
-							"mvnw",
-							"gradlew",
-							"pom.xml",
-							"build.gradle",
-						}),
+						root_dir = root_dir,
 
 						init_options = { bundles = bundles },
 
