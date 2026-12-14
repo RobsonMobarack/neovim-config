@@ -651,21 +651,51 @@ require("lazy").setup({
 					vim.fn.mkdir(workspace_dir, "p")
 
 					-- 6. Load Debug and Test Bundles
+
 					local bundles = {}
+
+					-----------------------------------------------------------
+					-- Java Debug Adapter
+					-----------------------------------------------------------
+
 					local java_debug_path = get_mason_pkg_path("java-debug-adapter")
+
 					if java_debug_path then
-						local java_debug_bundle = vim.fn.glob(
-							java_debug_path .. "/extension/server/com.microsoft.java.debug.plugin-*.jar",
-							true
+						local pattern = vim.fs.joinpath(
+							java_debug_path,
+							"extension",
+							"server",
+							"com.microsoft.java.debug.plugin-*.jar"
 						)
-						table.insert(bundles, java_debug_bundle)
+
+						local debug_bundles = vim.fn.glob(pattern, true, true)
+
+						vim.list_extend(bundles, debug_bundles)
 					end
+
+					-----------------------------------------------------------
+					-- Java Test
+					-----------------------------------------------------------
+
 					local java_test_path = get_mason_pkg_path("java-test")
+
 					if java_test_path then
-						vim.list_extend(
-							bundles,
-							vim.split(vim.fn.glob(java_test_path .. "/extension/server/*.jar", true), "\n")
-						)
+						local pattern = vim.fs.joinpath(java_test_path, "extension", "server", "*.jar")
+
+						local test_bundles = vim.fn.glob(pattern, true, true)
+
+						local excluded_bundles = {
+							["com.microsoft.java.test.runner-jar-with-dependencies.jar"] = true,
+							["jacocoagent.jar"] = true,
+						}
+
+						for _, jar_path in ipairs(test_bundles) do
+							local filename = vim.fs.basename(jar_path)
+
+							if not excluded_bundles[filename] then
+								table.insert(bundles, jar_path)
+							end
+						end
 					end
 
 					-- 7. JDTLS Configuration Table
