@@ -1,1 +1,18 @@
-* text=auto eol=lf
+# Automatically detect text files
+* text=auto
+
+# Cross-platform configuration and source files
+*.lua text eol=lf
+*.vim text eol=lf
+*.json text eol=lf
+*.toml text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
+
+# Scripts
+*.sh text eol=lf
+*.ps1 text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
