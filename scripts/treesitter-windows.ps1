@@ -56,4 +56,3 @@ try {
     $env:CC = $previousCC
     $env:CFLAGS = $previousCFlags
 }
-
