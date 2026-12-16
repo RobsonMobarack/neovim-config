@@ -371,7 +371,7 @@ These commands are part of Vim/Neovim, not added by this repository. Unless mark
 | `:Inspect` / `:InspectTree` | Inspect highlights or Treesitter syntax tree. |
 | `:TransparentEnable` / `:TransparentDisable` / `:TransparentToggle` | Change transparency. |
 
-Manual formatting (`Space f`) uses the attached LSP clients, whereas the save-time hook filters to none-ls. The prefix `Space f` also starts Telescope shortcuts, so a short delay can occur in LSP buffers. That existing overlap is not changed here.
+Manual formatting (`Space f`) uses the attached LSP clients, whereas the general save-time hook filters to none-ls. Rust has a separate opt-in hook. The prefix `Space f` also starts Telescope shortcuts, so a short delay can occur in LSP buffers. That existing overlap is not changed here.
 
 ## 16. Health checks and mapping discovery
 
@@ -418,7 +418,7 @@ Since you are using the full ecosystem, here are native Vim commands combined wi
 
 ## 17. Rust Development (rust-analyzer & Cargo)
 
-Open a Rust file in a Cargo project. The native LSP mappings, Blink.cmp and Trouble work with `rust_analyzer` after it attaches. Clippy is the configured check-on-save command. Rust formatting is manual at this stage.
+Open a Rust file in a Cargo project. The native LSP mappings, Blink.cmp and Trouble work with `rust_analyzer` after it attaches. Clippy is the configured check-on-save command. Rust format on save is off by default.
 
 | Key / Neovim command | Action |
 | --- | --- |
@@ -442,6 +442,20 @@ Run the following commands in a shell from the Cargo project root (or use `:term
 | `cargo test` | Run tests |
 | `cargo doc --open` | Generate and open documentation |
 
+### Rust formatting preferences
+
+| Normal mode or command | Action |
+| --- | --- |
+| `Space ra` | Toggle format on save for the nearest Cargo manifest |
+| `:RustFormatOnSave status` | Show the root and current preference |
+| `:RustFormatOnSave on` | Enable for this crate |
+| `:RustFormatOnSave off` | Disable for this crate |
+
+Only the current buffer is formatted before writing. The preference persists under
+`stdpath("state")/rust-format-on-save` using a hash of the canonical crate directory.
+If exactly one rust-analyzer formatter is available, the save hook waits up to 2.5 seconds.
+Otherwise it warns and allows the write. Moving a crate can change its preference key.
+
 ### Debugging Cargo binaries
 
 Install CodeLLDB with `:MasonInstall codelldb`. Save the Rust buffer first.
@@ -454,7 +468,7 @@ The nearest Cargo manifest determines the working directory. The debugger uses
 the executable reported by cargo build --bins and prompts for multiple binaries.
 This shortcut targets native binaries. Test harnesses and examples are excluded.
 
-Automatic formatting is still pending. Do not use the C-specific F5 mapping to build a Rust project.
+Do not use the C-specific F5 mapping to build a Rust project.
 
 ### Cargo shortcuts in Rust buffers
 

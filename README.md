@@ -13,7 +13,7 @@ A modular, personal Neovim configuration for development on Windows, Linux and m
 - Gruvbox, transparency and rounded floating windows.
 - none-ls formatting on save with Prettierd (or Prettier fallback) and StyLua. Markdown is excluded from the Prettier source.
 - nvim-jdtls with project-specific workspaces, optional Lombok discovery, and Java debug/test extensions.
-- nvim-dap and nvim-dap-ui with configurations for C/C++, Java, Python, Bash and Lua (OSV). See known limitations below.
+- nvim-dap and nvim-dap-ui with configurations for Rust, C/C++, Java, Python, Bash and Lua (OSV). See known limitations below.
 - Neogit and Diffview for Git workflows.
 - Avante.nvim (personal fork) for optional AI-assisted development using environment variables for provider credentials.
 
@@ -88,6 +88,8 @@ init.lua                          # Entry point and initialization order
 lazy-lock.json                    # Plugin revisions
 .gitattributes                    # Cross-platform line endings
 Neovim Cheat Sheet.md             # Keymaps and commands
+after/ftplugin/rust.lua           # Rust buffer shortcuts and save hook
+plugin/toolchain_check.lua        # :ToolchainCheck command
 lua/
   core/
     platform.lua                  # OS and architecture detection
@@ -99,6 +101,10 @@ lua/
     bootstrap.lua                 # Lazy bootstrap
     diagnostics.lua               # Diagnostic display and summary command
     health.lua                    # :checkhealth config
+    cargo.lua                     # Cargo tasks
+    rust_format.lua               # Per-crate format-on-save preferences
+    toolchain_check.lua           # Compile and run temporary programs
+    dap/codelldb.lua              # Native debugging and Cargo artifact selection
     lsp/
       clangd.lua                  # C/C++ language server
       codebook.lua                # Code-aware spelling diagnostics
@@ -169,7 +175,16 @@ Install the Rust toolchain using Rustup and add the following components for the
 rustup component add rust-src rustfmt clippy
 ```
 
-Mason installs `rust-analyzer`; the existing LSP integration provides completion, navigation, diagnostics and manual formatting. Tree-sitter installs Rust and TOML parsers. Clippy runs as the language server's save-time check; `cargo fmt` or manual LSP formatting (`Space f`) handles formatting. Rust format-on-save and integrated debugging are not configured by this step.
+Mason installs `rust-analyzer` and CodeLLDB. Tree-sitter provides Rust and TOML parsers.
+Clippy checks saved files. Use `Space f` for manual formatting and `Space rf` for a read-only Cargo formatting check.
+
+Use `:RustFormatOnSave on` in a Rust buffer to format that buffer on save through rust-analyzer.
+The setting applies to all Rust files under the same nearest Cargo manifest. It defaults to off.
+Use `Space ra` to toggle it or `:RustFormatOnSave status` to see the selected root and state.
+Preferences are stored in the Neovim state directory and survive restarts on this machine.
+
+Set a breakpoint with `Space db` and press F9 to build and debug a native Cargo binary.
+See the cheat sheet for additional Cargo commands and debugger controls.
 
 Open a Cargo project to activate the server. Use `:LspCargoReload` (provided by the pinned LSPConfig revision) if Cargo workspace metadata needs reloading. Run `cargo check`, `cargo test`, `cargo run` and `cargo doc --open` from the project directory.
 
@@ -222,9 +237,9 @@ Use `:Lazy update` deliberately and review the lockfile diff. To avoid mixing ch
 - Codebook 0.4.1 has reproduced dictionary download failures outside Neovim on the tested Windows setup; cached spelling checks can still work.
 - A Prettierd daemon has been observed holding the Windows LSP log open after Neovim exits. The cause of the retained file handle is not yet established.
 - The Java Test OSGi conflict was observed before a JDTLS upgrade; successful test debugging after that upgrade is not yet confirmed. Optional Lombok arguments and other installation layouts need review.
-- CodeLLDB currently uses a legacy Mason API; C/C++ debugging and Rust debugging need follow-up validation/fixes.
+- Rust debugging was tested on Windows GNU. C/C++ debugging with the shared adapter still needs validation.
 - LuaSnip's optional native regex build, C compile/run shell handling and overlapping format/search keymaps are planned for review.
-- Rust LSP and parser integration are configured; real-project validation, automatic formatting and integrated debugging are still pending.
+- Rust debugging currently targets native Cargo binaries. Test harnesses and examples are excluded.
 
 ## License
 
