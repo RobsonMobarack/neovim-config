@@ -18,8 +18,8 @@ return {
 				ensure_installed = { "python", "bash" },
 				automatic_installation = true,
 
-				-- Empty handlers delegate the default configuration to the plugin (great for Bash)
-				handlers = {},
+				-- Keep the custom CodeLLDB adapter and delegate other adapters.
+				handlers = { codelldb = function() end },
 			})
 		end,
 	},
@@ -77,35 +77,7 @@ return {
 		config = function()
 			local dap = require("dap")
 
-			-- 1. We retrieve the actual package using the Mason API to avoid the wrappers (.cmd).
-			local ok, mason_registry = pcall(require, "mason-registry")
-			if ok then
-				local codelldb = mason_registry.get_package("codelldb")
-				local extension_path = codelldb:get_install_path() .. "/extension/"
-				local codelldb_path, liblldb_path
-
-				-- 2. We resolve native binaries according to the operating system.
-				if vim.fn.has("win32") == 1 or vim.fn.has("win64") == 1 then
-					codelldb_path = extension_path .. "adapter\\codelldb.exe"
-					liblldb_path = extension_path .. "lldb\\bin\\liblldb.dll"
-				elseif vim.fn.has("mac") == 1 then
-					codelldb_path = extension_path .. "adapter/codelldb"
-					liblldb_path = extension_path .. "lldb/lib/liblldb.dylib"
-				else
-					codelldb_path = extension_path .. "adapter/codelldb"
-					liblldb_path = extension_path .. "lldb/lib/liblldb.so"
-				end
-
-				-- 3. Register the adapter, pointing to the correct binary and forcing the library.
-				dap.adapters.codelldb = {
-					type = "server",
-					port = "${port}",
-					executable = {
-						command = codelldb_path,
-						args = { "--liblldb", liblldb_path, "--port", "${port}" },
-					},
-				}
-			end
+			require("config.dap.codelldb").setup(dap)
 
 			-- Debug settings for C and C++ (Single File + CMake)
 			local cpp_dap_configs = {

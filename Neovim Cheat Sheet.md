@@ -442,7 +442,19 @@ Run the following commands in a shell from the Cargo project root (or use `:term
 | `cargo test` | Run tests |
 | `cargo doc --open` | Generate and open documentation |
 
-Rust DAP integration and automatic formatting are still pending. Do not use the C-specific F5 mapping to build a Rust project.
+### Debugging Cargo binaries
+
+Install CodeLLDB with `:MasonInstall codelldb`. Save the Rust buffer first.
+Use `Space db` to toggle a breakpoint, then `F9`, `Space dr` or `Space dc`
+to build and launch a binary or continue an active debug session.
+Use F10 to step over, F11 to step into, F12 to step out and `Space dq` to stop.
+While Cargo is building, use `Space rs` to cancel the build.
+
+The nearest Cargo manifest determines the working directory. The debugger uses
+the executable reported by cargo build --bins and prompts for multiple binaries.
+This shortcut targets native binaries. Test harnesses and examples are excluded.
+
+Automatic formatting is still pending. Do not use the C-specific F5 mapping to build a Rust project.
 
 ### Cargo shortcuts in Rust buffers
 

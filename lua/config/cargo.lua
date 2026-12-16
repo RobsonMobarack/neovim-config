@@ -97,7 +97,7 @@ local function terminal(task)
 	vim.cmd("startinsert")
 end
 
-function M.run(name)
+function M.run(name, debug_build)
 	if name == "stop" then
 		if not active then return warn("No active Cargo command") end
 		active.stopped = true
@@ -119,14 +119,30 @@ function M.run(name)
 	if name == "fmt" then
 		vim.list_extend(args, { "--", "--check" })
 	else
+		if debug_build then table.insert(args, "--bins") end
 		if name == "clippy" then table.insert(args, "--all-targets") end
 		if name == "doc" then table.insert(args, "--open") end
 		table.insert(args, "--message-format=json")
 	end
 	spawn(task, { "cargo", "locate-project", "--workspace", "--message-format", "plain" }, function(info)
 		if info.code == 0 then task.workspace = vim.fs.dirname(vim.trim(info.stdout)) end
-		spawn(task, args, function(result) report(task, result) end)
+		spawn(task, args, function(result)
+			if debug_build and result.code == 0 and result.signal == 0 then
+				require("config.dap.codelldb").launch(task.cwd, result.stdout or "")
+			else
+				report(task, result)
+			end
+		end)
 	end)
+end
+
+function M.debug()
+	local dap = require("dap")
+	if dap.session() then return dap.continue() end
+	if not require("config.dap.codelldb").path() then
+		return warn("Install CodeLLDB with :MasonInstall codelldb")
+	end
+	M.run("build", true)
 end
 
 return M
