@@ -27,7 +27,7 @@ Manual shortcuts configured for window management and code execution.
 
 ## **2. Java Development (JDTLS & DAP)**
 
-Java development commands. `jo`, `jt`, and `jn` are buffer-local when JDTLS attaches; `dr`, `dq`, `jb`, and `jh` are global mappings intended for debugging or Java use. Test debugging requires working Java Test bundles.
+JDTLS registers `jo`, `jt`, `jn`, `jb` and `jh` in Java buffers. Hot Code Replace requires an active Java session. Test debugging requires working Java Test bundles.
 
 | Keymap | Action (Lua) | Description |
 | :--- | :--- | :--- |
@@ -44,13 +44,13 @@ Java development commands. `jo`, `jt`, and `jn` are buffer-local when JDTLS atta
 
 ## **3. Advanced Debugging & UI (nvim-dap & dap-ui)**
 
-Commands to inspect and control the step-by-step execution of your application.
+Use `Space dr`, `Space dc` or F9 to start or continue. Rust builds through Cargo first. `Space dq` terminates the selected session and closes the REPL and debug UI. The OSV controls remain global so a second Neovim instance can attach from any buffer.
 
 | Keymap | Action | What it actually does |
 | :--- | :--- | :--- |
 | **\<Space\> dt** | **Toggle UI** | Manually opens or closes the Debugger visual panels (Variables, Stack, etc.). |
 | **\<Space\> db** | **Toggle Breakpoint** | Toggles a red breakpoint on the line. When the app reaches here, execution freezes. |
-| **\<Space\> dB** | **Cond. Breakpoint** | Same as above, but opens an input for you to type an expression (e.g., `i == 10`). It only pauses if true. |
+| `Space dp` / `Space dB` | **Cond. Breakpoint** | Same as above, but opens an input for you to type an expression (e.g., `i == 10`). It only pauses if true. |
 | **\<Space\> dx** | **Clear Breakpoints** | Clears the breakpoints registered with nvim-dap. |
 | **`<F9>` / `<Space> dc`** | Start / Continue | Starts a DAP session or resumes execution. |
 | **`<Space> ds`** | Start OSV | Starts the Lua debug server on port 8086 in this Neovim instance. |

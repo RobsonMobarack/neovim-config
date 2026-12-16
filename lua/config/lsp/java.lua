@@ -247,6 +247,7 @@ function M.start_or_attach()
 
 		on_attach = function(client, bufnr)
 			if client.name == "jdtls" then
+				require("config.dap.keymaps").attach_java(bufnr)
 				require("jdtls").setup_dap({ hotcodereplace = "auto" })
 				require("jdtls.dap").setup_dap_main_class_configs()
 			end

@@ -104,6 +104,7 @@ lua/
     cargo.lua                     # Cargo tasks
     rust_format.lua               # Per-crate format-on-save preferences
     toolchain_check.lua           # Compile and run temporary programs
+    dap/keymaps.lua               # Shared debugger controls and Java bindings
     dap/codelldb.lua              # Native debugging and Cargo artifact selection
     lsp/
       clangd.lua                  # C/C++ language server
