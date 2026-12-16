@@ -442,3 +442,25 @@ Run the following commands in a shell from the Cargo project root (or use `:term
 | `cargo doc --open` | Generate and open documentation |
 
 Rust DAP integration and automatic formatting are still pending. Do not use the C-specific F5 mapping to build a Rust project.
+
+### Cargo shortcuts in Rust buffers
+
+Save your changes first. Commands use the nearest Cargo.toml above the file.
+One Cargo shortcut runs at a time per Neovim instance.
+
+| Normal mode | Command |
+| --- | --- |
+| `Space rc` | cargo check |
+| `Space rb` | cargo build |
+| `Space rr` | cargo run in an interactive terminal |
+| `Space rt` | cargo test |
+| `Space rl` | cargo clippy --all-targets |
+| `Space rf` | cargo fmt -- --check (read-only) |
+| `Space rd` | cargo doc --open |
+| `Space rs` | Request cancellation of the active Cargo shortcut |
+
+Use Ctrl-\\ then Ctrl-N to leave terminal input mode before Space rs.
+Use Ctrl-C in the terminal to interrupt an interactive program.
+Background commands open Quickfix for compiler diagnostics or failure output.
+Use `:cnext`, `:cprevious`, `:cclose` or `Space xq` (Trouble).
+A clean run preserves the previous list. Check its title before navigating.
