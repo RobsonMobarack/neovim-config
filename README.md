@@ -104,6 +104,11 @@ lua/
     cargo.lua                     # Cargo tasks
     rust_format.lua               # Per-crate format-on-save preferences
     toolchain_check.lua           # Compile and run temporary programs
+    dap/mason.lua                 # Adapter installation and handlers
+    dap/python.lua                # Mason debugpy interpreter
+    dap/osv.lua                   # Lua attach configuration
+    dap/cpp.lua                   # C and C++ launch profiles
+    dap/ui.lua                    # Debug UI and session listeners
     dap/keymaps.lua               # Shared debugger controls and Java bindings
     dap/codelldb.lua              # Native debugging and Cargo artifact selection
     lsp/
