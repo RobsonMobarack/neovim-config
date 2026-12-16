@@ -378,6 +378,7 @@ Manual formatting (`Space f`) uses the attached LSP clients, whereas the save-ti
 | Command | Purpose |
 | --- | --- |
 | `:checkhealth config` | Custom cross-platform executable checks. |
+| `:ToolchainCheck` | Compile and run temporary C, C++ and Cargo examples. View details in `:messages`. |
 | `:checkhealth lazy` | Plugin manager health. |
 | `:checkhealth mason` | External tools and registries. |
 | `:checkhealth nvim-treesitter` | Parser requirements and capabilities. |
@@ -464,3 +465,16 @@ Use Ctrl-C in the terminal to interrupt an interactive program.
 Background commands open Quickfix for compiler diagnostics or failure output.
 Use `:cnext`, `:cprevious`, `:cclose` or `Space xq` (Trouble).
 A clean run preserves the previous list. Check its title before navigating.
+
+### Checking native toolchains
+
+Run `:ToolchainCheck` on demand. It uses temporary files outside your project.
+It tests the first available compiler per language and reports its path.
+CC and CXX must each name a single executable. A Windows LLVM-MinGW x64
+probe also checks DLL compilation with the explicit GNU target.
+These examples use their own flags and do not build a Tree-sitter grammar.
+
+Cargo builds and runs a dependency-free example offline with a fresh target
+directory. The temporary directory uses its own Rustup context, so a project
+override may select a different toolchain. The checks run sequentially and
+can block the editor while they run. A failing compiler does not skip the rest.

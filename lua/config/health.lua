@@ -114,6 +114,7 @@ end
 
 local function check_compilation()
 	health.start("Native compilation and Treesitter")
+	health.info("Run :ToolchainCheck to compile, link and run temporary C, C++ and Rust programs.")
 
 	check_any_executable({
 		"clang",
