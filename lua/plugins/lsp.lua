@@ -69,6 +69,7 @@ return {
 				"ts_ls",
 				"pyright",
 				"gopls",
+				"rust_analyzer",
 				"html",
 				"cssls",
 				"cssmodules_ls",
@@ -106,6 +107,7 @@ return {
 			require("config.lsp.codebook").setup()
 			require("config.lsp.clangd").setup(capabilities)
 			require("config.lsp.eslint").setup()
+			require("config.lsp.rust_analyzer").setup()
 
 			-------------------------------------------------------
 			-- Mason LSP Config

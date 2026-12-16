@@ -177,6 +177,9 @@ local function check_languages()
 	check_executable("rustc", false)
 	check_executable("cargo", false)
 	check_executable("rustup", false)
+	check_executable("rustfmt", false)
+	check_executable("cargo-clippy", false)
+	check_executable("rust-analyzer", false)
 end
 
 ---------------------------------------------------------------

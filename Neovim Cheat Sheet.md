@@ -10,7 +10,7 @@ This reference distinguishes custom configuration mappings, native commands, and
 
 Use `:FzfLua keymaps` to search the actual loaded mappings and `:verbose nmap <leader>` to inspect their origin. Some lazy-loaded or buffer-local mappings only appear after opening the relevant file or plugin.
 
-**Quick index:** [Custom bindings](#1-custom-bindings-editor--compilation) · [Java](#2-java-development-jdtls--dap) · [Debugging](#3-advanced-debugging--ui-nvim-dap--dap-ui) · [LSP](#4-lsp-language-server-protocol) · [Telescope](#7-search-telescope) · [Diagnostics](#8-diagnostics--symbols-trouble) · [FzfLua](#13-fzflua--fuzzy-navigation-and-search) · [Native editing](#14-native-editing-and-navigation) · [Plugin operations](#15-plugin-and-lsp-operations) · [Health checks](#16-health-checks-and-mapping-discovery)
+**Quick index:** [Custom bindings](#1-custom-bindings-editor--compilation) · [Java](#2-java-development-jdtls--dap) · [Debugging](#3-advanced-debugging--ui-nvim-dap--dap-ui) · [LSP](#4-lsp-language-server-protocol) · [Telescope](#7-search-telescope) · [Diagnostics](#8-diagnostics--symbols-trouble) · [FzfLua](#13-fzflua--fuzzy-navigation-and-search) · [Native editing](#14-native-editing-and-navigation) · [Plugin operations](#15-plugin-and-lsp-operations) · [Health checks](#16-health-checks-and-mapping-discovery) · [Rust](#17-rust-development-rust-analyzer--cargo)
 
 ---
 
@@ -414,3 +414,31 @@ Since you are using the full ecosystem, here are native Vim commands combined wi
   - Type `yi{` to copy the entire content of the method.
 - **Automatic Renaming (Neo-tree + LSP):** Thanks to `nvim-lsp-file-operations`, when you open Neo-tree (`<Space> ee`), focus on a Java file, and press `r` to rename it, the file-operations integration can request import updates from a compatible language server. Review the edits; it is not guaranteed for every language or rename.
 - **Window Picker:** When you have 3 or more split windows and try to open a new file via Neo-tree, the picker can show letters over eligible windows. Just type the corresponding letter to open the file exactly where you want, without messing up your current layout.
+
+## 17. Rust Development (rust-analyzer & Cargo)
+
+Open a Rust file in a Cargo project. The native LSP mappings, Blink.cmp and Trouble work with `rust_analyzer` after it attaches. Clippy is the configured check-on-save command. Rust formatting is manual at this stage.
+
+| Key / Neovim command | Action |
+| --- | --- |
+| `gd`, `K`, `gr` | Definition, hover and references |
+| `Space rn`, `Space ca` | Rename and code actions |
+| `Space ih` | Toggle inlay hints |
+| `Space f` | Manual LSP formatting |
+| `:LspCargoReload` | Reload Cargo workspace metadata |
+| `:DiagnosticSummary` | Inspect diagnostic counts by source |
+
+Run the following commands in a shell from the Cargo project root (or use `:terminal cargo ...` when Neovim's working directory is that root):
+
+| Shell command | Action |
+| --- | --- |
+| `cargo check` | Check the project without producing an executable |
+| `cargo clippy --all-targets` | Run Clippy checks |
+| `cargo fmt` | Format the project |
+| `cargo fmt -- --check` | Check formatting without changing files |
+| `cargo build` / `cargo build --release` | Build debug / release artifacts |
+| `cargo run` | Build and run a binary |
+| `cargo test` | Run tests |
+| `cargo doc --open` | Generate and open documentation |
+
+Rust DAP integration and automatic formatting are still pending. Do not use the C-specific F5 mapping to build a Rust project.

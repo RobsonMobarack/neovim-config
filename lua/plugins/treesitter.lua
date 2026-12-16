@@ -24,6 +24,8 @@ return {
 				"json",
 				"yaml",
 				"go",
+				"rust",
+				"toml",
 				"python",
 				"cpp",
 				"c",

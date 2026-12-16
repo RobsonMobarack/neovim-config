@@ -30,7 +30,7 @@ Tree-sitter parser installation requires a compatible `tree-sitter` CLI and nati
 | Python | Python, pip and venv support |
 | Java | JDK compatible with your JDTLS release, JDTLS on PATH; Maven or Gradle/wrapper as appropriate |
 | Go | Go toolchain |
-| Rust preparation | Rustup, rustc and Cargo; Rust-specific editor support is a subsequent step |
+| Rust | Rustup, rustc, Cargo, rust-src, rustfmt and Clippy; rust-analyzer via Mason |
 | Windows archives/builds | PowerShell and 7-Zip as needed |
 | Linux/macOS archives | unzip as needed |
 
@@ -104,6 +104,7 @@ lua/
       codebook.lua                # Code-aware spelling diagnostics
       eslint.lua                  # ESLint language server
       java.lua                    # JDTLS initialization and workspaces
+      rust_analyzer.lua           # Rust language server and Clippy
   plugins/
     init.lua                      # Explicit ordered composition of specs
     ai.lua
@@ -144,12 +145,13 @@ lua/
 | Java | `jdtls` (external installation) |
 | Python | `pyright` |
 | Go | `gopls` |
+| Rust | `rust_analyzer` |
 | Bash | `bashls` |
 | JSON / YAML | `jsonls`, `yamlls` |
 | Docker | `dockerls`, `docker_compose_language_service` |
 | Spelling in selected filetypes | `codebook` |
 
-Mason LSPConfig manages the 18 servers in `lua/plugins/lsp.lua`. A server attaches only when its filetype, root and runtime conditions are met. Tree-sitter also installs parsers for SQL, Markdown and other configured filetypes; parser support does not imply an LSP or formatter is configured.
+Mason LSPConfig manages the 19 servers in `lua/plugins/lsp.lua`. A server attaches only when its filetype, root and runtime conditions are met. Tree-sitter also installs parsers for SQL, Markdown and other configured filetypes; parser support does not imply an LSP or formatter is configured.
 
 ### TypeScript tests
 
@@ -158,6 +160,18 @@ If Vitest globals such as `it` and `expect` are reported as unknown despite succ
 ### Java
 
 The current JDTLS launcher discovery supports the existing Windows Scoop layout and attempts standard installations on other systems. It uses a workspace name derived from the project root and a hash of its normalized path. The Java Test and Java Debug Adapter extensions come from Mason; two non-OSGi JARs are excluded from the Java Test bundles. Extension compatibility and optional Lombok handling still require verification (see below).
+
+### Rust
+
+Install the Rust toolchain using Rustup and add the following components for the toolchain used by your project:
+
+```sh
+rustup component add rust-src rustfmt clippy
+```
+
+Mason installs `rust-analyzer`; the existing LSP integration provides completion, navigation, diagnostics and manual formatting. Tree-sitter installs Rust and TOML parsers. Clippy runs as the language server's save-time check; `cargo fmt` or manual LSP formatting (`Space f`) handles formatting. Rust format-on-save and integrated debugging are not configured by this step.
+
+Open a Cargo project to activate the server. Use `:LspCargoReload` (provided by the pinned LSPConfig revision) if Cargo workspace metadata needs reloading. Run `cargo check`, `cargo test`, `cargo run` and `cargo doc --open` from the project directory.
 
 ### AI provider configuration (optional)
 
@@ -210,7 +224,7 @@ Use `:Lazy update` deliberately and review the lockfile diff. To avoid mixing ch
 - The Java Test OSGi conflict was observed before a JDTLS upgrade; successful test debugging after that upgrade is not yet confirmed. Optional Lombok arguments and other installation layouts need review.
 - CodeLLDB currently uses a legacy Mason API; C/C++ debugging and Rust debugging need follow-up validation/fixes.
 - LuaSnip's optional native regex build, C compile/run shell handling and overlapping format/search keymaps are planned for review.
-- Rust LSP, parser integration, formatting and debugging are planned as the next language-support phase.
+- Rust LSP and parser integration are configured; real-project validation, automatic formatting and integrated debugging are still pending.
 
 ## License
 
