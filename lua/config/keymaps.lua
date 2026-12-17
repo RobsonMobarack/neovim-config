@@ -28,32 +28,4 @@ function M.setup()
 	end
 end
 
-function M.setup_compile()
-	---------------------------------------------------------------
-	-- =============== Compile & Run C (Cross-Platform) ===========
-	---------------------------------------------------------------
-
-	vim.keymap.set("n", "<F5>", function()
-		-- Save file
-		vim.cmd("w")
-
-		-- Get file name and output name (without extension)
-		local file = vim.fn.expand("%")
-		local output = vim.fn.expand("%:r")
-
-		-- Build the command based on the OS
-		local cmd = ""
-		if IS_WINDOWS then
-			-- Windows: using gcc and && for chaining, executing .exe
-			cmd = string.format('!gcc -g %s -o %s && "./%s"', file, output, output)
-		else
-			-- Linux/macOS: using gcc and &&, executing ./output
-			cmd = string.format("!gcc -g %s -o %s && ./%s", file, output, output)
-		end
-
-		-- Execute the command
-		vim.cmd(cmd)
-	end, { noremap = true, silent = false, desc = "Compile & run C (Auto-detect OS)" })
-end
-
 return M

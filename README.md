@@ -88,21 +88,27 @@ init.lua                          # Entry point and initialization order
 lazy-lock.json                    # Plugin revisions
 .gitattributes                    # Cross-platform line endings
 Neovim Cheat Sheet.md             # Keymaps and commands
+after/ftplugin/{c,cpp}.lua        # Native buffer shortcuts and commands
 after/ftplugin/rust.lua           # Rust buffer shortcuts and save hook
 plugin/toolchain_check.lua        # :ToolchainCheck command
+tests/integration/cpp_build_test.lua  # C and C++ build integration tests
 lua/
   core/
     platform.lua                  # OS and architecture detection
     utils.lua                     # Protected module loading
   config/
     options.lua                   # Editor options, filetypes and providers
-    keymaps.lua                   # Global keymaps and compile/run shortcut
+    keymaps.lua                   # Global keymaps
     autocmds.lua                  # LspAttach and buffer-local mappings
     bootstrap.lua                 # Lazy bootstrap
     diagnostics.lua               # Diagnostic display and summary command
     health.lua                    # :checkhealth config
     cargo.lua                     # Cargo tasks
     rust_format.lua               # Per-crate format-on-save preferences
+    cpp/init.lua                  # C and C++ buffer commands and keymaps
+    cpp/build.lua                 # Build lifecycle, execution and diagnostics
+    cpp/compiler.lua              # Compiler discovery and single-file commands
+    cpp/cmake.lua                 # Project roots, CMake File API and Ninja
     toolchain_check.lua           # Compile and run temporary programs
     dap/mason.lua                 # Adapter installation and handlers
     dap/python.lua                # Python adapter and project interpreter
@@ -133,7 +139,7 @@ lua/
 
 ### Initialization and conventions
 
-`init.lua` loads editor options, diagnostics, providers, keymaps, LSP autocommands and the Lazy bootstrap before passing the ordered specification list from `lua/plugins/init.lua` to Lazy. Compile/run mappings and the floating-window override follow plugin setup.
+`init.lua` loads editor options, diagnostics, providers, keymaps, LSP autocommands and the Lazy bootstrap before passing the ordered specification list from `lua/plugins/init.lua` to Lazy. The floating-window override follows plugin setup. Native shortcuts load per buffer.
 
 - Put reusable, plugin-independent helpers in `lua/core/`.
 - Keep editor-wide settings in `lua/config/` and plugin specs in `lua/plugins/`.
@@ -240,7 +246,53 @@ The leader key is `Space`. See [Neovim Cheat Sheet](Neovim%20Cheat%20Sheet.md) f
 | `:DiagnosticSummary` | Diagnostic counts by source |
 | `:Lazy` / `:Mason` | Plugin / tool management |
 
-The F5 shortcut is currently intended for simple C files; its shell and path handling has known limitations. It is not a general CMake or Rust build command.
+### Building and debugging C and C++
+
+Use these commands in trusted projects. CMake configuration can run project code.
+Check `:CppInfo` for the selected mode, source, root, build directory and compilers.
+The current buffer is saved automatically. Save other modified files first.
+
+- `:CppBuild` builds with debug symbols. Compiler failures open Quickfix.
+- `:CppRun` (F5) builds and runs in a terminal.
+- `:CppDebug` (F9) builds and launches CodeLLDB or continues the active session.
+- Append `!` to any of these commands or `:CppInfo` to force single-file mode.
+- `:CppStop` cancels pending launches and stops direct build processes started
+  from this buffer. Child tools may finish separately. Use `Space dq` to end debugging.
+
+On Windows, C/C++ launches from this configuration use the CodeLLDB debug
+console to avoid a crash observed during integrated terminal teardown.
+Use `:DapToggleRepl` to inspect output. Interactive stdin is unavailable
+in this mode. Use F5 to run programs that read from the keyboard without
+debugging. Other platforms keep the adapter default.
+
+Separate build directories can compile concurrently. Each process has a 120-second
+timeout by default. Set `vim.g.cpp_build_timeout_ms` to adjust it. Generated files
+use a cache per source or project and compiler pair under Neovim's cache directory.
+
+Within Git, the outermost ancestor with CMakeLists.txt up to the repository root
+wins. Outside Git, the closest one wins. Select a specific project with
+`:let b:cpp_root = 'D:/path/to/project'` and clear it with `:unlet! b:cpp_root`.
+CMake (3.14+) and Ninja configure a Debug build. The CMake File API provides
+executable names and paths. Choose a target when several exist. CMake checks
+the languages enabled by the project. Existing presets, build trees and
+cross-compilation settings are not imported. Use `:DapContinue` to pick a
+prebuilt executable manually when no debugger is active.
+
+Without a CMake project, the current source is built independently. Programs
+start in the project root or source directory. CC and CXX accept executable paths
+without flags. Windows x64 prefers LLVM-MinGW prefixed Clang drivers after
+overrides. Other candidates are Clang, GCC and the system cc/c++ drivers.
+Discovery checks executable availability. Run the integration test to check linking.
+The separate `:ToolchainCheck` still probes the default environment.
+
+From the configuration root, run the five build cases in a fresh Neovim process.
+The test uses the real filetype loader, compilers, CMake, Ninja and generated
+binaries. It substitutes the target picker and debugger endpoint. Validate
+breakpoints separately with F9.
+
+```sh
+nvim --headless -u NONE -i NONE -n -l tests/integration/cpp_build_test.lua
+```
 
 ## Maintenance and validation
 
@@ -267,7 +319,7 @@ Use `:Lazy update` deliberately and review the lockfile diff. To avoid mixing ch
 - A Prettierd daemon has been observed holding the Windows LSP log open after Neovim exits. The cause of the retained file handle is not yet established.
 - The Java Test OSGi conflict was observed before a JDTLS upgrade; successful test debugging after that upgrade is not yet confirmed. Optional Lombok arguments and other installation layouts need review.
 - Rust debugging was tested on Windows GNU. C/C++ debugging with the shared adapter still needs validation.
-- LuaSnip's optional native regex build, C compile/run shell handling and overlapping format/search keymaps are planned for review.
+- LuaSnip's optional native regex build, and overlapping format/search keymaps are planned for review.
 - Rust debugging currently targets native Cargo binaries. Test harnesses and examples are excluded.
 
 ## License

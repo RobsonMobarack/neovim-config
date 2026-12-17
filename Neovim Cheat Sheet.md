@@ -10,7 +10,7 @@ This reference distinguishes custom configuration mappings, native commands, and
 
 Use `:FzfLua keymaps` to search the actual loaded mappings and `:verbose nmap <leader>` to inspect their origin. Some lazy-loaded or buffer-local mappings only appear after opening the relevant file or plugin.
 
-**Quick index:** [Custom bindings](#1-custom-bindings-editor--compilation) · [Java](#2-java-development-jdtls--dap) · [Debugging](#3-advanced-debugging--ui-nvim-dap--dap-ui) · [LSP](#4-lsp-language-server-protocol) · [Telescope](#7-search-telescope) · [Diagnostics](#8-diagnostics--symbols-trouble) · [FzfLua](#13-fzflua--fuzzy-navigation-and-search) · [Native editing](#14-native-editing-and-navigation) · [Plugin operations](#15-plugin-and-lsp-operations) · [Health checks](#16-health-checks-and-mapping-discovery) · [Rust](#17-rust-development-rust-analyzer--cargo)
+**Quick index:** [Custom bindings](#1-custom-bindings-editor--compilation) · [Java](#2-java-development-jdtls--dap) · [Debugging](#3-advanced-debugging--ui-nvim-dap--dap-ui) · [LSP](#4-lsp-language-server-protocol) · [Telescope](#7-search-telescope) · [Diagnostics](#8-diagnostics--symbols-trouble) · [FzfLua](#13-fzflua--fuzzy-navigation-and-search) · [Native editing](#14-native-editing-and-navigation) · [Plugin operations](#15-plugin-and-lsp-operations) · [Health checks](#16-health-checks-and-mapping-discovery) · [Rust](#17-rust-development-rust-analyzer--cargo) · [C/C++](#18-c-and-c-builds)
 
 ---
 
@@ -22,7 +22,7 @@ Manual shortcuts configured for window management and code execution.
 | :--- | :--- | :--- |
 | **\<Space\> s** | `:write` | Saves the current file. |
 | **\<Space\> h** | `:noh` | Clears the highlight from the last search. |
-| **\<F5\>** | Run C | Saves, compiles a single C file using `gcc -g`, then runs it. Windows and Unix branches exist; paths with spaces and other shell edge cases are not yet handled. |
+| **`<F5>`** | C / C++ | Build and run the current file or a CMake executable. |
 | **\<C-h/j/k/l\>** | `wincmd` | Moves focus to the left/bottom/top/right window (Linux/Mac only). |
 
 ## **2. Java Development (JDTLS & DAP)**
@@ -44,7 +44,7 @@ JDTLS registers `jo`, `jt`, `jn`, `jb` and `jh` in Java buffers. Hot Code Replac
 
 ## **3. Advanced Debugging & UI (nvim-dap & dap-ui)**
 
-Use `Space dr`, `Space dc` or F9 to start or continue. Rust builds through Cargo first. `Space dq` terminates the selected session and closes the REPL and debug UI. The OSV controls remain global so a second Neovim instance can attach from any buffer.
+Use `Space dr`, `Space dc` or F9 to start or continue. Rust builds through Cargo first. C and C++ build the source or selected CMake target first. `Space dq` terminates the selected session and closes the REPL and debug UI. The OSV controls remain global so a second Neovim instance can attach from any buffer.
 
 | Keymap | Action | What it actually does |
 | :--- | :--- | :--- |
@@ -481,7 +481,7 @@ The nearest Cargo manifest determines the working directory. The debugger uses
 the executable reported by cargo build --bins and prompts for multiple binaries.
 This shortcut targets native binaries. Test harnesses and examples are excluded.
 
-Do not use the C-specific F5 mapping to build a Rust project.
+Use the Cargo shortcuts below for Rust projects.
 
 ### Cargo shortcuts in Rust buffers
 
@@ -517,3 +517,26 @@ Cargo builds and runs a dependency-free example offline with a fresh target
 directory. The temporary directory uses its own Rustup context, so a project
 override may select a different toolchain. The checks run sequentially and
 can block the editor while they run. A failing compiler does not skip the rest.
+
+## 18. C and C++ builds
+
+These buffer-local actions save the current file. Save other modified files first.
+Use only with trusted source trees. Check the detected root before running CMake.
+
+| Shortcut | Command | Action |
+|---|---|---|
+| `Space cb` | `:CppBuild` | Build with debug symbols and print the output path. |
+| `F5` or `Space cr` | `:CppRun` | Build and run in a terminal split. |
+| `F9`, `Space dc` or `Space dr` | `:CppDebug` | Build and launch CodeLLDB or continue the active session. |
+| `Space cx` | `:CppStop` | Cancel builds started from this buffer. |
+| | `:CppInfo` / `:CppInfo!` | Inspect the source, root, build directory and drivers. |
+| | `:CppBuild!`, `:CppRun!`, `:CppDebug!` | Force single-source mode. |
+| | `:DapContinue` | Choose a prebuilt executable when no session is active. |
+
+On Windows, F9 sends C/C++ output to the debug console (`:DapToggleRepl`).
+Use F5 for interactive input such as `scanf` or `std::cin` without debugging.
+
+Use `Space db` to toggle a breakpoint and `Space dq` to stop debugging.
+CMake uses Ninja and prompts when multiple executables exist. Override the
+detected project with `:let b:cpp_root = 'D:/path/to/project'`.
+Build failures open Quickfix. Reopen it with `:copen`.
