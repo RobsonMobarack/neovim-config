@@ -105,7 +105,7 @@ lua/
     rust_format.lua               # Per-crate format-on-save preferences
     toolchain_check.lua           # Compile and run temporary programs
     dap/mason.lua                 # Adapter installation and handlers
-    dap/python.lua                # Mason debugpy interpreter
+    dap/python.lua                # Python adapter and project interpreter
     dap/osv.lua                   # Lua attach configuration
     dap/cpp.lua                   # C and C++ launch profiles
     dap/ui.lua                    # Debug UI and session listeners
@@ -172,6 +172,29 @@ If Vitest globals such as `it` and `expect` are reported as unknown despite succ
 ### Java
 
 The current JDTLS launcher discovery supports the existing Windows Scoop layout and attempts standard installations on other systems. It uses a workspace name derived from the project root and a hash of its normalized path. The Java Test and Java Debug Adapter extensions come from Mason; two non-OSGi JARs are excluded from the Java Test bundles. Extension compatibility and optional Lombok handling still require verification (see below).
+
+### Python debugging
+
+Open a Python file and run `:DapPythonInfo`. Mason provides the Python interpreter
+that hosts debugpy. The file launch profiles choose a project interpreter at launch.
+Starting from the file directory, each level checks `.venv` then `venv` before
+stopping at a Python project marker or Git root. The first match wins. Otherwise
+the resolver checks VIRTUAL_ENV, CONDA_PREFIX and PATH. The working directory
+is the matching directory, project boundary or file directory, in that order.
+Use trusted environments. A project interpreter executes code when debugging.
+This setting leaves Pyright and the shell environment unchanged.
+
+Windows file launches use the internal debug console with output redirection.
+For interactive stdin, set `vim.g.dap_python_terminal = true` before loading
+dap-python. Linux and macOS keep the plugin console defaults.
+
+On Windows, local Python launches allow 10 seconds for initialization.
+A temporary workaround for nvim-dap `844fb68` gives debugpy one second
+after stdin closes before interrupting a running adapter. It loads an
+adjusted copy of `dap.session` in memory and checks source lines at startup.
+Check `:DapPythonInfo` for `shutdown = "loaded"` after launching.
+If the layout changes, the original plugin loads with a warning.
+Set `vim.g.dap_python_grace = false` before lazy setup to disable the workaround.
 
 ### Rust
 

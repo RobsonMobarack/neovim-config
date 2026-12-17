@@ -59,6 +59,19 @@ Use `Space dr`, `Space dc` or F9 to start or continue. Rust builds through Cargo
 | **\<F12\> or \<Space\> du** | **Step Out (Up)** | If you entered a method by mistake, this instantly executes the rest of it and returns you to the caller. |
 | **\<Space\> dl** | **Attach OSV** | Attaches to a running Neovim instance for Lua debugging (One Small Step for Vimkind). |
 
+### Python debugging
+
+Open a Python buffer to load the adapter. Run `:DapPythonInfo` to inspect the
+Mason host, selected interpreter, source and working directory. Use `Space db`
+to set a breakpoint and F9 to select `file`, `file:args`, `attach` or `file:doctest`.
+The file launch profiles prefer a local .venv or venv, followed by VIRTUAL_ENV,
+CONDA_PREFIX and PATH. Attach connects to an existing process.
+
+On Windows the file profiles send output to the DAP console. Use `:DapToggleRepl`
+to inspect output. For programs requiring stdin, start a separate session with
+`nvim --cmd "let g:dap_python_terminal = v:true" main.py` to opt into terminal mode.
+Use `:DapShowLog` to inspect session failures.
+
 ## **4. LSP (Language Server Protocol)**
 
 Commands active when a language server is attached to the buffer.

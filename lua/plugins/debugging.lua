@@ -34,6 +34,9 @@ return {
 
 	dap = {
 		"mfussenegger/nvim-dap",
+		init = function(plugin)
+			require("config.dap.python_shutdown").install(plugin.dir)
+		end,
 		config = function()
 			local dap = require("dap")
 			require("config.dap.codelldb").setup(dap)

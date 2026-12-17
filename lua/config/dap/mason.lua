@@ -5,8 +5,11 @@ function M.setup()
 		ensure_installed = { "python", "bash" },
 		automatic_installation = true,
 
-		-- Keep the custom CodeLLDB adapter and delegate other adapters.
-		handlers = { codelldb = function() end },
+		-- Install Python through Mason. Let dap-python own its profiles.
+		handlers = {
+			codelldb = function() end,
+			python = function() end,
+		},
 	})
 end
 
