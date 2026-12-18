@@ -122,6 +122,7 @@ lua/
       codebook.lua                # Code-aware spelling diagnostics
       eslint.lua                  # ESLint language server
       java.lua                    # JDTLS initialization and workspaces
+      jdtls_bundles.lua           # Java Debug and Java Test extension discovery
       jdtls_runtime.lua           # JVM command, Eclipse launcher and Lombok
       rust_analyzer.lua           # Rust language server and Clippy
   plugins/
@@ -178,7 +179,11 @@ If Vitest globals such as `it` and `expect` are reported as unknown despite succ
 
 ### Java
 
-The current JDTLS launcher discovery supports the existing Windows Scoop layout and attempts standard installations on other systems. It uses a workspace name derived from the project root and a hash of its normalized path. The Java Test and Java Debug Adapter extensions come from Mason; two non-OSGi JARs are excluded from the Java Test bundles. JDTLS starts on the first Java buffer. The runtime uses Java from PATH and the newest readable stable Lombok binary in the default local Maven repository, falling back to Mason lombok-nightly. Lombok is optional. To enable protocol logging for troubleshooting, set `vim.g.jdtls_debug_log = true` before opening the first Java file and restart Neovim without this setting afterwards.
+The current JDTLS launcher discovery supports the existing Windows Scoop layout and attempts standard installations on other systems. It uses a workspace name derived from the project root and a hash of its normalized path. JDTLS starts on the first Java buffer. The runtime uses Java from PATH and the newest readable stable Lombok binary in the default local Maven repository, falling back to Mason lombok-nightly. Lombok is optional. To enable protocol logging for troubleshooting, set `vim.g.jdtls_debug_log = true` before opening the first Java file and restart Neovim without this setting afterwards.
+
+JDTLS loads Java Debug and Java Test from Mason's configured installation directory. The test runner and JaCoCo agent stay on disk outside the bundle list. Keep the bundled JUnit versions together. When JDTLS requests synchronization, the client returns only newly discovered JAR paths. Restart JDTLS after replacing a JAR in place or removing an extension.
+
+Run the discovery tests from the configuration root with `nvim --headless -u NONE -i NONE -n -l tests/unit/jdtls_bundles_test.lua`.
 
 ### Python debugging
 
