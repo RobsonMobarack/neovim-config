@@ -115,7 +115,8 @@ lua/
     toolchain_check.lua           # Compile and run temporary programs
     mason.lua                     # Platform-specific server, adapter and tool lists
     dap/mason.lua                 # Adapter installation and handlers
-    dap/python.lua                # Python adapter and project interpreter
+    python.lua                    # Shared Python interpreter discovery
+    dap/python.lua                # Python adapter and launch profiles
     dap/osv.lua                   # Lua attach configuration
     dap/cpp.lua                   # C and C++ launch profiles
     dap/ui.lua                    # Debug UI and session listeners
@@ -126,6 +127,7 @@ lua/
       clangd.lua                  # C/C++ language server
       codebook.lua                # Code-aware spelling diagnostics
       eslint.lua                  # ESLint language server
+      pyright.lua                 # Per-workspace Python selection
       java.lua                    # JDTLS initialization and workspaces
       jdtls_bundles.lua           # Java Debug and Java Test extension discovery
       jdtls_runtime.lua           # JVM command, Eclipse launcher and Lombok
@@ -254,7 +256,15 @@ stopping at a Python project marker or Git root. The first match wins. Otherwise
 the resolver checks VIRTUAL_ENV, CONDA_PREFIX and PATH. The working directory
 is the matching directory, project boundary or file directory, in that order.
 Use trusted environments. A project interpreter executes code when debugging.
-This setting leaves Pyright and the shell environment unchanged.
+Pyright uses the same resolver starting at the LSP workspace root. An explicit
+`python.pythonPath` takes precedence. Pyright may run Python to locate imports.
+For a local environment that is not already active, Neovim asks once per
+interpreter path per session. Declining or running headless leaves that local
+interpreter unset. The choice only affects Pyright. The shell stays unchanged.
+Use `:DapPythonInfo` to compare `python` (debug target) and `pyright` (path sent
+to the server). Projects with nested environments can have different paths
+because the debugger resolves from the current file. Restart Neovim after
+creating or changing an environment.
 
 Windows file launches use the internal debug console with output redirection.
 In this mode the debugpy adapter runs with `detached = false` to avoid a separate console window.

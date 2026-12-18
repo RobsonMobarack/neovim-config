@@ -94,6 +94,7 @@ return {
 			require("config.lsp.codebook").setup()
 			require("config.lsp.clangd").setup(capabilities)
 			require("config.lsp.eslint").setup()
+			require("config.lsp.pyright").setup()
 			require("config.lsp.rust_analyzer").setup()
 
 			-------------------------------------------------------
