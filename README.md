@@ -163,7 +163,7 @@ lua/
 | --- | --- |
 | Lua | `lua_ls` |
 | TypeScript / JavaScript | `ts_ls` |
-| Angular | `angularls` |
+| Angular | `angularls` requires an ancestor `angular.json` or `nx.json`. For templates under `src/` in Angular CLI workspaces, it loads `src/main.ts` when present in a hidden buffer to resolve project references. |
 | HTML | `html`, `emmet_ls` (where applicable) |
 | CSS / SCSS | `cssls`, `cssmodules_ls` (where applicable) |
 | ESLint projects | `eslint` |

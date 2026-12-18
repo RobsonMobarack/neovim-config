@@ -15,6 +15,7 @@ for _, windows in ipairs({ true, false }) do
 	package.loaded["core.platform"] = { is_windows = windows }
 	require("config.dap.mason").setup()
 	require("plugins.lsp").lspconfig.config()
+	assert(vim.lsp.config.angularls.workspace_required == true)
 	local lsp = settings["mason-lspconfig"]
 	local dap = settings["mason-nvim-dap"]
 	local tools = settings["mason-tool-installer"].ensure_installed

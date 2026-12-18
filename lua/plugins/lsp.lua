@@ -91,6 +91,7 @@ return {
 				capabilities = capabilities,
 			})
 
+			require("config.lsp.angular").setup()
 			require("config.lsp.codebook").setup()
 			require("config.lsp.clangd").setup(capabilities)
 			require("config.lsp.eslint").setup()
