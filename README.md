@@ -347,6 +347,17 @@ Separate build directories can compile concurrently. Each process has a 120-seco
 timeout by default. Set `vim.g.cpp_build_timeout_ms` to adjust it. Generated files
 use a cache per source or project and compiler pair under Neovim's cache directory.
 
+CMake exports `compile_commands.json` into the build cache. In a trusted
+project, run `:CppBuild` once and again after changing CMake settings.
+When the database appears or changes, Neovim restarts the managed clangd
+client for that root and reattaches its buffers. Databases above 8 MiB use
+size and modification time to detect changes. Opening a file alone never
+runs CMake. The cached database is reused on later visits.
+`:CppInfo` shows the database passed to clangd, or `automatic discovery`
+when clangd chooses its own settings. A root-level `compile_commands.json`,
+`compile_flags.txt` or `build/compile_commands.json` takes precedence over
+the cache. Files with several compile commands still use clangd's selection.
+
 Within Git, the outermost ancestor with CMakeLists.txt up to the repository root
 wins. Outside Git, the closest one wins. Select a specific project with
 `:let b:cpp_root = 'D:/path/to/project'` and clear it with `:unlet! b:cpp_root`.

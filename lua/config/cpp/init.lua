@@ -33,6 +33,7 @@ function M.attach()
 		if client then
 			local cmd = client.config.cmd
 			info.clangd = type(cmd) == "table" and cmd[1] or "custom command"
+			info.compilation_database = client.config.cpp_database or "automatic discovery"
 			info.clangd_version = (client.server_info or {}).version
 			info.fallback_flags = (client.config.init_options or {}).fallbackFlags
 		end

@@ -555,6 +555,7 @@ On Windows, check `:DapToggleRepl` after F9 finishes. C/C++ output captured from
 Use F5 for interactive input such as `scanf` or `std::cin` without debugging.
 
 Use `Space db` to toggle a breakpoint and `Space dq` to stop debugging.
+Run `:CppBuild` after changing CMake flags or include directories. Check `compilation_database` in `:CppInfo`.
 CMake uses Ninja and prompts when multiple executables exist. Override the
 detected project with `:let b:cpp_root = 'D:/path/to/project'`.
 Build failures open Quickfix. Reopen it with `:copen`.

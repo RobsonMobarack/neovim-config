@@ -3,6 +3,12 @@ local compiler = require("config.cpp.compiler")
 local cmake = require("config.cpp.cmake")
 local active_builds = {}
 
+function M.cache_dir(key, c, cpp)
+	local identity = table.concat({ key, c or "", cpp or "" }, "\n")
+	local cache = vim.g.cpp_build_cache or vim.fs.joinpath(vim.fn.stdpath("cache"), "cpp")
+	return vim.fs.joinpath(cache, vim.fn.sha256(identity):sub(1, 24))
+end
+
 function M.context(mode)
 	local source = vim.fs.normalize(vim.api.nvim_buf_get_name(0))
 	assert(source ~= "" and vim.bo.buftype == "", "Open a named source file")
@@ -19,13 +25,11 @@ function M.context(mode)
 	else
 		cpp_compiler = assert(compiler.resolve(language))
 	end
-	local identity = table.concat({ root or source, c_compiler or "", cpp_compiler or "" }, "\n")
-	local cache = vim.g.cpp_build_cache or vim.fs.joinpath(vim.fn.stdpath("cache"), "cpp")
 	return {
 		source = source, language = language, root = root or directory,
 		mode = root and "cmake" or "single",
 		c_compiler = c_compiler, cpp_compiler = cpp_compiler,
-		build_dir = vim.fs.joinpath(cache, vim.fn.sha256(identity):sub(1, 24)),
+		build_dir = M.cache_dir(root or source, c_compiler, cpp_compiler),
 	}
 end
 
@@ -115,7 +119,11 @@ function M.start(action, mode)
 		if vim.bo.modified then vim.cmd("update") end
 		vim.fn.mkdir(build.build_dir, "p")
 		if build.mode == "cmake" then
-			execute(build, cmake.configure_command(build), function() select_target(build) end)
+			execute(build, cmake.configure_command(build), function()
+				local ok, err = pcall(function() require("config.cpp.database").refresh(build.root) end)
+				if not ok then vim.notify("clangd refresh: " .. tostring(err), vim.log.levels.WARN) end
+				select_target(build)
+			end)
 		else
 			local command, executable = compiler.single_file_command(
 				build.source, build.cpp_compiler or build.c_compiler, build.build_dir)

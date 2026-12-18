@@ -51,7 +51,10 @@ function M.setup(capabilities)
 		offsetEncoding = { "utf-16" },
 	})
 
+	local database = require("config.cpp.database")
 	vim.lsp.config("clangd", {
+		root_dir = database.root_dir,
+		before_init = database.before_init,
 		cmd = clangd_cmd,
 		init_options = init_options,
 		capabilities = clangd_capabilities,

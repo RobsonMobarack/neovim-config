@@ -27,7 +27,7 @@ function M.configure_command(context)
 	vim.fn.mkdir(query, "p")
 	assert(vim.fn.writefile({}, join(query, "codemodel-v2")) == 0, "Cannot write CMake query")
 	local command = { "cmake", "-S", context.root, "-B", context.build_dir,
-		"-G", "Ninja", "-DCMAKE_BUILD_TYPE=Debug" }
+		"-G", "Ninja", "-DCMAKE_BUILD_TYPE=Debug", "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON" }
 	-- Let CMake determine which languages the project actually enables.
 	if context.c_compiler then
 		table.insert(command, "-DCMAKE_C_COMPILER=" .. context.c_compiler)

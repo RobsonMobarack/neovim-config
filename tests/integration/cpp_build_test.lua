@@ -17,6 +17,7 @@ package.loaded.dap = {
 local expected_terminal = vim.fn.has("win32") == 1 and "console" or nil
 local dap = require("dap")
 dap.configurations = {}
+dap.listeners = { before = { event_initialized = {}, event_output = {}, event_exited = {}, event_terminated = {} } }
 require("config.dap.cpp").setup(dap)
 for _, language in ipairs({ "c", "cpp" }) do
 	assert(dap.configurations[language][1].terminal == expected_terminal, "Unexpected manual debug terminal")
@@ -55,6 +56,15 @@ local function check_build(file, name, expected)
 	end
 	assert(launch.type == "codelldb" and launch.request == "launch")
 	assert(launch.terminal == expected_terminal, "Unexpected build debug terminal")
+	local ctx = require("config.cpp.build").context("auto")
+	if ctx.mode == "cmake" then
+		local cfg = { root_dir = ctx.root }
+		local params = { initializationOptions = { fallbackFlags = { "-Wall" } } }
+		require("config.cpp.database").before_init(params, cfg)
+		assert(params.initializationOptions.compilationDatabasePath == ctx.build_dir)
+		assert(params.initializationOptions.fallbackFlags[1] == "-Wall")
+		assert(vim.fn.filereadable(cfg.cpp_database) == 1)
+	end
 	assert(not name or selected, "Expected a target picker")
 	local result = vim.system({ launch.program }, { cwd = launch.cwd, text = true, timeout = 10000 }):wait()
 	assert(result.code == 0 and vim.trim(result.stdout or "") == expected, vim.inspect(result))
