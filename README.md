@@ -122,6 +122,7 @@ lua/
       codebook.lua                # Code-aware spelling diagnostics
       eslint.lua                  # ESLint language server
       java.lua                    # JDTLS initialization and workspaces
+      jdtls_runtime.lua           # JVM command, Eclipse launcher and Lombok
       rust_analyzer.lua           # Rust language server and Clippy
   plugins/
     init.lua                      # Explicit ordered composition of specs
@@ -177,7 +178,7 @@ If Vitest globals such as `it` and `expect` are reported as unknown despite succ
 
 ### Java
 
-The current JDTLS launcher discovery supports the existing Windows Scoop layout and attempts standard installations on other systems. It uses a workspace name derived from the project root and a hash of its normalized path. The Java Test and Java Debug Adapter extensions come from Mason; two non-OSGi JARs are excluded from the Java Test bundles. Extension compatibility and optional Lombok handling still require verification (see below).
+The current JDTLS launcher discovery supports the existing Windows Scoop layout and attempts standard installations on other systems. It uses a workspace name derived from the project root and a hash of its normalized path. The Java Test and Java Debug Adapter extensions come from Mason; two non-OSGi JARs are excluded from the Java Test bundles. JDTLS starts on the first Java buffer. The runtime uses Java from PATH and the newest readable stable Lombok binary in the default local Maven repository, falling back to Mason lombok-nightly. Lombok is optional. To enable protocol logging for troubleshooting, set `vim.g.jdtls_debug_log = true` before opening the first Java file and restart Neovim without this setting afterwards.
 
 ### Python debugging
 
@@ -317,7 +318,7 @@ Use `:Lazy update` deliberately and review the lockfile diff. To avoid mixing ch
 - Linux and macOS end-to-end validation and CI are pending.
 - Codebook 0.4.1 has reproduced dictionary download failures outside Neovim on the tested Windows setup; cached spelling checks can still work.
 - A Prettierd daemon has been observed holding the Windows LSP log open after Neovim exits. The cause of the retained file handle is not yet established.
-- The Java Test OSGi conflict was observed before a JDTLS upgrade; successful test debugging after that upgrade is not yet confirmed. Optional Lombok arguments and other installation layouts need review.
+- The Java Test OSGi conflict was observed before a JDTLS upgrade; successful test debugging after that upgrade is not yet confirmed. Other installation layouts still need verification.
 - Rust debugging was tested on Windows GNU. C/C++ debugging with the shared adapter still needs validation.
 - LuaSnip's optional native regex build, and overlapping format/search keymaps are planned for review.
 - Rust debugging currently targets native Cargo binaries. Test harnesses and examples are excluded.
