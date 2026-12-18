@@ -219,7 +219,7 @@ AI-assisted coding through the configured Avante fork (OpenRouter, Gemini, Groq)
 Tools that operate without direct shortcuts.
 
 - **nvim-autopairs:** Automatically closes parentheses, brackets, and quotes.
-- **none-ls:** Formatting on save via Prettierd (or Prettier fallback) and StyLua; Markdown is excluded from Prettier formatting here. ESLint is configured separately as an LSP.
+- **none-ls:** Formatting on save via Prettierd (or Prettier fallback) and StyLua; Markdown is excluded from Prettier formatting here. Use `:LspEslintFixAll` for on-demand fixes in buffers with ESLint attached.
 - **nvim-treesitter:** Advanced syntax highlighting and indentation.
 - **indent-blankline:** Visual indentation guides.
 - **nvim-lsp-file-operations:** Updates imports in other files when renaming via Neo-tree.

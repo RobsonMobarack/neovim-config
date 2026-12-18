@@ -184,6 +184,13 @@ Edit the installation lists in `lua/config/mason.lua`.
 
 Changing a list leaves existing packages on disk. A server attaches only when its filetype, root and runtime conditions are met. Tree-sitter also installs parsers for SQL, Markdown and other configured filetypes; parser support does not imply an LSP or formatter is configured.
 
+### ESLint
+
+In buffers with an attached ESLint client, run `:LspEslintFixAll` to apply
+available fixes. Review the edits before saving. The command and project
+detection come from nvim-lspconfig. ESLint formatting is disabled so lint
+fixes stay separate from the existing none-ls format-on-save workflow.
+
 ### TypeScript tests
 
 If Vitest globals such as `it` and `expect` are reported as unknown despite successful project type checking, inspect the application and test `tsconfig` files and their references. This is a project configuration issue, not necessarily a Neovim or ESLint failure. Do not hide TypeScript diagnostics globally to work around it.
