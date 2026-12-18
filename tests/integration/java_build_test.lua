@@ -72,7 +72,13 @@ local function check()
 	-- Maven on Windows can print a drive path with a leading slash.
 	local drive = "C:/Temp/0 Maven Quickfix/src/main/java/example/Main.java"
 	local diagnostic = "[ERROR] /" .. drive .. ":[3,24] cannot find symbol"
-	local item = assert(build.diagnostics("C:/Temp/0 Maven Quickfix", { diagnostic })[1])
+	local errors = build.diagnostics("C:/Temp/0 Maven Quickfix", {
+		diagnostic, "[ERROR] BUILD FAILURE", diagnostic,
+		diagnostic:gsub("cannot find symbol", "different error"),
+		(diagnostic:gsub("3,24", "3,25")),
+	})
+	assert(#errors == 3 and errors[2].text == "different error" and errors[3].col == 25)
+	local item = errors[1]
 	assert(item.filename == drive, "Unexpected Maven path: " .. item.filename)
 	assert(item.lnum == 3 and item.col == 24 and item.text == "cannot find symbol")
 	assert(build.diagnostics("/tmp", { diagnostic })[1].filename == "/" .. drive)

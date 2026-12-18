@@ -12,6 +12,18 @@ local function create(path)
 end
 
 local function check()
+	local home = vim.fs.joinpath(dir, "Java, [dev]")
+	local name = "org.eclipse.equinox.launcher_1.8.0.jar"
+	create(vim.fs.joinpath(home, "plugins", "org.eclipse.equinox.launcher.win32_1.jar"))
+	assert(runtime.find_launcher(home) == nil)
+	local fallback_jar = create(vim.fs.joinpath(home, name))
+	assert(runtime.find_launcher(home) == fallback_jar)
+	local plugin = create(vim.fs.joinpath(home, "plugins", name))
+	assert(runtime.find_launcher(home) == plugin)
+	create(vim.fs.joinpath(home, "plugins", "org.eclipse.equinox.launcher_2.jar"))
+	local launcher, err = runtime.find_launcher(home)
+	assert(not launcher and err:find("found 2", 1, true))
+
 	assert(runtime.find_lombok(repository, fallback) == nil)
 	create(fallback)
 	assert(runtime.find_lombok(repository, fallback) == fallback)
@@ -25,4 +37,4 @@ end
 local ok, err = pcall(check)
 vim.fn.delete(dir, "rf")
 assert(ok, err)
-print("JDTLS Lombok discovery: OK")
+print("JDTLS launcher and Lombok discovery: OK")

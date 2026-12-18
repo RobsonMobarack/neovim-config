@@ -34,6 +34,26 @@ function M.find_lombok(repository, fallback)
 	return jar or (vim.fn.filereadable(fallback) == 1 and fallback or nil)
 end
 
+-- globpath treats commas as separators and brackets as patterns.
+function M.find_launcher(home)
+	for _, dir in ipairs({ vim.fs.joinpath(home, "plugins"), home }) do
+		local matches = {}
+		if vim.fn.isdirectory(dir) == 1 then
+			for name in vim.fs.dir(dir) do
+				if name:match("^org%.eclipse%.equinox%.launcher_.*%.jar$") then
+					local path = vim.fs.joinpath(dir, name)
+					if vim.fn.filereadable(path) == 1 then table.insert(matches, path) end
+				end
+			end
+		end
+		if #matches == 1 then return matches[1] end
+		if #matches > 1 then
+			return nil, ("Expected one Eclipse launcher in %s, found %d"):format(dir, #matches)
+		end
+	end
+	return nil, "No readable Eclipse launcher in " .. home
+end
+
 function M.command(workspace)
 	local java = vim.fn.exepath("java")
 	if java == "" then
@@ -48,14 +68,8 @@ function M.command(workspace)
 	if vim.fn.isdirectory(config) == 0 then
 		return nil, "Missing JDTLS configuration directory: " .. config
 	end
-	local pattern = "org.eclipse.equinox.launcher_*.jar"
-	local launchers = vim.fn.globpath(home, "plugins/" .. pattern, true, true)
-	if #launchers == 0 then
-		launchers = vim.fn.globpath(home, pattern, true, true)
-	end
-	if #launchers ~= 1 then
-		return nil, ("Expected one Eclipse launcher in %s, found %d"):format(home, #launchers)
-	end
+	local launcher, err = M.find_launcher(home)
+	if not launcher then return nil, err end
 
 	local cmd = {
 		java,
@@ -77,7 +91,7 @@ function M.command(workspace)
 	if lombok then
 		table.insert(cmd, "-javaagent:" .. lombok)
 	end
-	return vim.list_extend(cmd, { "-jar", launchers[1], "-configuration", config, "-data", workspace })
+	return vim.list_extend(cmd, { "-jar", launcher, "-configuration", config, "-data", workspace })
 end
 
 return M

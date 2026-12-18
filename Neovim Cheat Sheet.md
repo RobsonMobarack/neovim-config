@@ -48,7 +48,7 @@ JDTLS registers `jo`, `jt`, `jn`, `jT`, `jN`, `jb` and `jh` in Java buffers. Hot
 
 ### Project builds
 
-In a Java buffer, check `:JavaBuild info` before running tasks. Use Tab for completion.
+In a Java buffer, check `:JavaBuild info` before running tasks. Use Tab for completion. `<Space>xx` shows editor diagnostics in Trouble. Use `:copen` for the current Quickfix list and `:cclose` to close it. `:JavaBuild log` opens a separate list with the full output.
 
 | Command | Action |
 | --- | --- |

@@ -12,7 +12,7 @@ local function warn(message)
 end
 
 function M.diagnostics(root, lines)
-	local items = {}
+	local items, seen = {}, {}
 	for _, line in ipairs(lines) do
 		local path, row, col, message = line:match("^%[ERROR%]%s+(.+%.java):%s*%[(%d+),%s*(%d+)%]%s*(.*)")
 		if not path then
@@ -26,8 +26,13 @@ function M.diagnostics(root, lines)
 			if not path:match("^[/\\]") and not path:match("^%a:[/\\]") then
 				path = vim.fs.joinpath(root, path)
 			end
-			table.insert(items, { filename = path, lnum = tonumber(row), col = tonumber(col) or 1,
-				type = "E", text = message })
+			-- Maven repeats compiler errors in its final failure summary.
+			local key = table.concat({ path, row, col or "1", message }, "\0")
+			if not seen[key] then
+				seen[key] = true
+				table.insert(items, { filename = path, lnum = tonumber(row), col = tonumber(col) or 1,
+					type = "E", text = message })
+			end
 		end
 	end
 	return items

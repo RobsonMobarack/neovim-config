@@ -206,9 +206,9 @@ Project wrappers take priority over PATH. Windows uses `mvnw.cmd` or `gradlew.ba
 
 JDTLS can update Maven class files before Maven checks timestamps. If Maven reports “Nothing to compile”, a successful incremental build may have skipped javac. Use `:JavaBuild! compile`, `:JavaBuild! test` or `:JavaBuild! build` to run the project's clean task first in the same invocation. This removes generated outputs across the selected build root and runs any configured clean hooks. Check `:JavaBuild info` first. Avoid cleaning during debugging.
 
-Compiler failures open Quickfix. Use `:JavaBuild log` in a Java buffer for the last completed task's captured output. Run `nvim --headless -u NONE -i NONE -n -l tests/integration/java_build_test.lua` from the configuration root to exercise temporary wrapper scripts and Quickfix without downloading build tools.
+Compiler failures open Quickfix. Repeated errors with the same file, position and message appear once. The full log preserves repetitions. Use `:JavaBuild log` in a Java buffer for the last completed task's captured output. Run `nvim --headless -u NONE -i NONE -n -l tests/integration/java_build_test.lua` from the configuration root to exercise temporary wrapper scripts and Quickfix without downloading build tools.
 
-Run the discovery tests from the configuration root with `nvim --headless -u NONE -i NONE -n -l tests/unit/jdtls_bundles_test.lua`.
+Run the four Java unit tests and the build integration test from the configuration root with `nvim --headless -u NONE -i NONE -n -l tests/java_regression.lua`. Each test runs in a separate Neovim process. The suite uses temporary fixtures and needs no network, JDK, or plugins. It does not launch a real language server or debugger.
 
 ### Python debugging
 
