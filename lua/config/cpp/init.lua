@@ -27,7 +27,16 @@ function M.attach()
 		"C/C++: Build and debug or continue", true)
 	register("CppStop", build.stop, { "<leader>cx" }, "C/C++: Cancel build", false)
 	register("CppInfo", function(options)
-		vim.print(build.context(options.bang and "single" or "auto"))
+		local info = build.context(options.bang and "single" or "auto")
+		local client = vim.lsp.get_clients({ name = "clangd", bufnr = 0 })[1]
+		info.clangd = "not attached"
+		if client then
+			local cmd = client.config.cmd
+			info.clangd = type(cmd) == "table" and cmd[1] or "custom command"
+			info.clangd_version = (client.server_info or {}).version
+			info.fallback_flags = (client.config.init_options or {}).fallbackFlags
+		end
+		vim.print(info)
 	end, {}, "C/C++: Inspect build settings", true)
 
 	vim.b.undo_ftplugin = (vim.b.undo_ftplugin and vim.b.undo_ftplugin .. " | " or "") .. table.concat(undo, " | ")

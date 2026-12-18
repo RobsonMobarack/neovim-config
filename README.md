@@ -310,6 +310,20 @@ The leader key is `Space`. See [Neovim Cheat Sheet](Neovim%20Cheat%20Sheet.md) f
 
 Use these commands in trusted projects. CMake configuration can run project code.
 Check `:CppInfo` for the selected mode, source, root, build directory and compilers.
+When clangd is attached, `:CppInfo` also displays its command, reported version
+and any fallback flags. On Windows, clangd resolves through Neovim's PATH after
+Mason setup. Its query-driver list uses the selected C and C++ driver paths
+on local drives, skipping MSVC-style drivers and paths with glob or list
+delimiters. Use trusted compiler directories in PATH, CC and CXX.
+The query list permits driver discovery when a compile command names that
+driver. It does not select the compiler for files without a compile command.
+
+When both Windows drivers are x86_64-w64-mingw32-prefixed Clang drivers,
+clangd uses a MinGW fallback target for files without a compile command.
+Neovim leaves the user-wide `%LOCALAPPDATA%\clangd\config.yaml` untouched.
+Older versions could create a global MinGW target there. Review it before
+testing other targets, since existing user settings still apply.
+
 The current buffer is saved automatically. Save other modified files first.
 
 - `:CppBuild` builds with debug symbols. Compiler failures open Quickfix.

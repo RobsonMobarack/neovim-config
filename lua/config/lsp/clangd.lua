@@ -4,6 +4,28 @@ local IS_WINDOWS = require("core.platform").is_windows
 
 local M = {}
 
+-- Only allow concrete compiler paths. clangd interprets this option as a
+-- comma-separated list of globs and can execute a matching driver.
+local function windows_options(cmd)
+	local compiler = require("config.cpp.compiler")
+	local paths, seen = {}, {}
+	local mingw = true
+	for _, lang in ipairs({ "c", "cpp" }) do
+		local path = compiler.resolve(lang)
+		local name = path and vim.fs.basename(path):lower():gsub("%.exe$", "") or ""
+		if name ~= "x86_64-w64-mingw32-clang" and name ~= "x86_64-w64-mingw32-clang++" then
+			mingw = false
+		end
+		if path and path:match("^%a:/") and not path:find("[,*?%[%]{}]")
+			and name ~= "cl" and name ~= "clang-cl" and not seen[path:lower()] then
+			seen[path:lower()] = true
+			table.insert(paths, (path:gsub("%.[Ee][Xx][Ee]$", ".exe")))
+		end
+	end
+	if #paths > 0 then table.insert(cmd, "--query-driver=" .. table.concat(paths, ",")) end
+	if mingw then return { fallbackFlags = { "--target=x86_64-w64-mingw32" } } end
+end
+
 function M.setup(capabilities)
 	-------------------------------------------------------
 	-- Clangd LSP configuration (Cross-platform: Windows/Linux/macOS)
@@ -18,28 +40,11 @@ function M.setup(capabilities)
 		"--fallback-style=llvm",
 	}
 
+	local init_options
 	if IS_WINDOWS then
-		table.insert(
-			clangd_cmd,
-			"--query-driver=C:/Program Files/mingw-w64/**/bin/gcc.exe,C:/Program Files/mingw-w64/**/bin/g++.exe,C:/**/gcc.exe,C:/**/g++.exe,C:/**/clang.exe,C:/**/clang++.exe"
-		)
-
-		-- Auto-create %LOCALAPPDATA%\clangd\config.yaml with MinGW target if not present
-		local localappdata = os.getenv("LOCALAPPDATA")
-		if localappdata then
-			local clangd_dir = localappdata .. "\\clangd"
-			local clangd_cfg = clangd_dir .. "\\config.yaml"
-			if vim.fn.isdirectory(clangd_dir) == 0 then
-				vim.fn.mkdir(clangd_dir, "p")
-			end
-			if vim.fn.filereadable(clangd_cfg) == 0 then
-				local f = io.open(clangd_cfg, "w")
-				if f then
-					f:write("CompileFlags:\n  Add: [--target=x86_64-w64-mingw32]\n")
-					f:close()
-				end
-			end
-		end
+		clangd_cmd[1] = vim.fn.exepath("clangd")
+		if clangd_cmd[1] == "" then clangd_cmd[1] = "clangd" end
+		init_options = windows_options(clangd_cmd)
 	end
 
 	local clangd_capabilities = vim.tbl_deep_extend("force", capabilities, {
@@ -48,6 +53,7 @@ function M.setup(capabilities)
 
 	vim.lsp.config("clangd", {
 		cmd = clangd_cmd,
+		init_options = init_options,
 		capabilities = clangd_capabilities,
 	})
 end
