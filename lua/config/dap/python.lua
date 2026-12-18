@@ -97,6 +97,10 @@ function M.setup()
 					spec.options = spec.options or {}
 					spec.options.initialize_timeout_sec = spec.options.initialize_timeout_sec or 10
 					spec.options.python_grace = true
+					-- Keep debugpy attached to avoid a separate Windows console.
+					if config.console == "internalConsole" then
+						spec.options.detached = false
+					end
 				end
 				callback(spec)
 			end, config, ...)

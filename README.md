@@ -243,6 +243,7 @@ Use trusted environments. A project interpreter executes code when debugging.
 This setting leaves Pyright and the shell environment unchanged.
 
 Windows file launches use the internal debug console with output redirection.
+In this mode the debugpy adapter runs with `detached = false` to avoid a separate console window.
 For interactive stdin, set `vim.g.dap_python_terminal = true` before loading
 dap-python. Linux and macOS keep the plugin console defaults.
 
