@@ -551,7 +551,7 @@ Use only with trusted source trees. Check the detected root before running CMake
 | | `:CppBuild!`, `:CppRun!`, `:CppDebug!` | Force single-source mode. |
 | | `:DapContinue` | Choose a prebuilt executable when no session is active. |
 
-On Windows, F9 sends C/C++ output to the debug console (`:DapToggleRepl`).
+On Windows, check `:DapToggleRepl` after F9 finishes. C/C++ output captured from adapter logs appears at exit.
 Use F5 for interactive input such as `scanf` or `std::cin` without debugging.
 
 Use `Space db` to toggle a breakpoint and `Space dq` to stop debugging.

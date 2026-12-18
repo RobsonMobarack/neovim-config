@@ -314,7 +314,11 @@ The current buffer is saved automatically. Save other modified files first.
 
 On Windows, C/C++ launches from this configuration use the CodeLLDB debug
 console to avoid a crash observed during integrated terminal teardown.
-Use `:DapToggleRepl` to inspect output. Interactive stdin is unavailable
+Use `:DapToggleRepl` to inspect output. On Windows, a program may write to the
+adapter pipes instead of sending DAP output events. At exit, the configuration
+reads up to the last 64 KiB per stream from the current nvim-dap CodeLLDB logs
+when that stream had no DAP output. Adapter messages may also appear. Output
+from separate streams can appear out of order. Interactive stdin is unavailable
 in this mode. Use F5 to run programs that read from the keyboard without
 debugging. Other platforms keep the adapter default.
 
@@ -371,7 +375,7 @@ Use `:Lazy update` deliberately and review the lockfile diff. To avoid mixing ch
 - Codebook 0.4.1 has reproduced dictionary download failures outside Neovim on the tested Windows setup; cached spelling checks can still work.
 - A Prettierd daemon has been observed holding the Windows LSP log open after Neovim exits. The cause of the retained file handle is not yet established.
 - JUnit Jupiter class and method debugging were verified on Windows with Maven, Scoop JDTLS and Mason Java Test. Other installation layouts still need verification.
-- Rust debugging was tested on Windows GNU. C/C++ debugging with the shared adapter still needs validation.
+- Rust debugging was tested on Windows GNU. A mixed C/C++ CMake project was tested on Windows with Ninja and CodeLLDB, including stepping from C++ into C.
 - LuaSnip's optional native regex build, and overlapping format/search keymaps are planned for review.
 - Rust debugging currently targets native Cargo binaries. Test harnesses and examples are excluded.
 

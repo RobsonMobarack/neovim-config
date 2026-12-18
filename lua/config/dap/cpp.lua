@@ -6,6 +6,7 @@ local debug_terminal = require("core.platform").is_windows and "console" or nil
 
 -- Manual fallback for projects built with other tools.
 function M.setup(dap)
+	if debug_terminal == "console" then require("config.dap.cpp_output").setup(dap) end
 	local profile = {
 		name = "C/C++: Choose executable",
 		type = "codelldb",
