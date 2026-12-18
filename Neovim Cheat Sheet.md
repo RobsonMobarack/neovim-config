@@ -40,7 +40,9 @@ JDTLS registers `jo`, `jt`, `jn`, `jb` and `jh` in Java buffers. Hot Code Replac
 | **\<Space\> jh** | `session:request` | Requests Hot Code Replace in an active compatible DAP session. |
 
 > [!TIP]
-> **Ideal Workflow:** Press `<leader>dr` to start the app. Make your edits, save, and press `<leader>jh` to apply HotSwap. When finished, press `<leader>dq` to properly close the application and free the JVM.
+> Press F9 after import to discover main classes. Save a method body change to trigger automatic Hot Code Replace after compilation. Use `<leader>jh` for a manual request.
+>
+> On Windows, use `:DapToggleRepl` for output. For stdin, launch with `nvim --cmd "lua vim.g.java_dap_integrated_terminal = true" Main.java`. The integrated terminal may crash on exit on some Windows setups.
 
 ## **3. Advanced Debugging & UI (nvim-dap & dap-ui)**
 

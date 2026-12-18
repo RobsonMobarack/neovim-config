@@ -15,6 +15,16 @@ return {
 			"mason-org/mason.nvim",
 		},
 		config = function()
+			-- The first setup_dap call owns the adapter options. Register before LspAttach.
+			local overrides = {}
+			if require("core.platform").is_windows and vim.g.java_dap_integrated_terminal ~= true then
+				overrides.console = "internalConsole"
+			end
+			require("jdtls").setup_dap({
+				hotcodereplace = "auto",
+				config_overrides = overrides,
+			})
+
 			local setup_jdtls = require("config.lsp.java").start_or_attach
 
 			setup_jdtls()

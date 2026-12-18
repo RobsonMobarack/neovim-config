@@ -183,6 +183,10 @@ The current JDTLS launcher discovery supports the existing Windows Scoop layout 
 
 JDTLS loads Java Debug and Java Test from Mason's configured installation directory. The test runner and JaCoCo agent stay on disk outside the bundle list. Keep the bundled JUnit versions together. When JDTLS requests synchronization, the client returns only newly discovered JAR paths. Restart JDTLS after replacing a JAR in place or removing an extension.
 
+Press F9 after project import. The nvim-jdtls provider discovers main classes on demand. The pinned version allows two seconds for discovery. If it times out, wait for the Java build to finish and retry. Running `:JdtUpdateDebugConfig` switches to a static list for the rest of the session.
+
+On Windows, nvim-jdtls launches use `internalConsole` by default as a precaution after intermittent crashes at the end of debug sessions. Inspect output with `:DapToggleRepl`. For programs that read stdin, set `vim.g.java_dap_integrated_terminal = true` before loading the first Java buffer. Other platforms keep plugin defaults. Automatic Hot Code Replace requests class redefinition after a build completes.
+
 Run the discovery tests from the configuration root with `nvim --headless -u NONE -i NONE -n -l tests/unit/jdtls_bundles_test.lua`.
 
 ### Python debugging
