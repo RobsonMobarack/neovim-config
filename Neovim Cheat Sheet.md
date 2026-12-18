@@ -71,11 +71,11 @@ Use `Space dr`, `Space dc` or F9 to start or continue. Rust builds through Cargo
 | `Space dp` / `Space dB` | **Cond. Breakpoint** | Same as above, but opens an input for you to type an expression (e.g., `i == 10`). It only pauses if true. |
 | **\<Space\> dx** | **Clear Breakpoints** | Clears the breakpoints registered with nvim-dap. |
 | **`<F9>` / `<Space> dc`** | Start / Continue | Starts a DAP session or resumes execution. |
-| **`<Space> ds`** | Start OSV | Starts the Lua debug server on port 8086 in this Neovim instance. |
+| **`<Space> ds`** | Start OSV | Starts the local Lua debug server in the target instance (default port 8086). |
 | **\<F10\> or \<Space\> do** | **Step Over** | Executes the current line and jumps to the next. If it's a method call, it executes it silently without entering. |
 | **\<F11\> or \<Space\> di** | **Step Into** | If the line is a method call in your code, it "enters" that method so you can debug inside it. |
 | **\<F12\> or \<Space\> du** | **Step Out (Up)** | If you entered a method by mistake, this instantly executes the rest of it and returns you to the caller. |
-| **\<Space\> dl** | **Attach OSV** | Attaches to a running Neovim instance for Lua debugging (One Small Step for Vimkind). |
+| **\<Space\> dl** | **Attach OSV** | Attach from a second Neovim process. Set `vim.g.osv_port` in both processes for a custom port. |
 
 ### Python debugging
 

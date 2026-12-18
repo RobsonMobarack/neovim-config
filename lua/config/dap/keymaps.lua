@@ -2,29 +2,9 @@
 local M = {}
 
 function M.setup_osv()
-	-----------------------------------------------------------
-	-- Key Bind for One Small Step for Vimkind
-	-- Specific shortcut for connecting to the Lua debugger (OSV) ignoring the filetype.
-	-----------------------------------------------------------
-	-- Starts the OSV server in the current Neovim instance
-	vim.keymap.set("n", "<leader>ds", function()
-		local ok, osv = pcall(require, "osv")
-		if ok then
-			osv.launch({ port = 8086 })
-			vim.notify("The OSV server is running on port 8086. Use another Neovim window to connect.", vim.log.levels.INFO)
-		else
-			vim.notify("OSV plugin not found.", vim.log.levels.ERROR)
-		end
-	end, { desc = "Lua: Start OSV Server" })
-
-	-- Connects to an existing instance
-	vim.keymap.set("n", "<leader>dl", function()
-		require("dap").run({
-			type = "nlua",
-			request = "attach",
-			name = "Attach to running Neovim instance",
-		})
-	end, { desc = "Lua: Attach to OSV" })
+	local osv = require("config.dap.osv")
+	vim.keymap.set("n", "<leader>ds", osv.start, { desc = "Lua: Start OSV server" })
+	vim.keymap.set("n", "<leader>dl", osv.attach, { desc = "Lua: Attach to OSV" })
 end
 
 local function action(keys, method, desc)

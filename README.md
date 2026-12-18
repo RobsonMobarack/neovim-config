@@ -181,6 +181,27 @@ Mason LSPConfig manages the 19 servers in `lua/plugins/lsp.lua`. A server attach
 
 If Vitest globals such as `it` and `expect` are reported as unknown despite successful project type checking, inspect the application and test `tsconfig` files and their references. This is a project configuration issue, not necessarily a Neovim or ESLint failure. Do not hide TypeScript diagnostics globally to work around it.
 
+### Lua debugging with OSV
+
+Use two separate Neovim processes. In the instance running the Lua code, press
+`<leader>ds` to start OSV on `127.0.0.1:8086`. In the debugger, open the same
+Lua file, set a breakpoint with `<leader>db` and press `<leader>dl`. Run the
+code in the first instance. Use F9 to continue in the debugger. Only debug
+trusted code and close the target instance when finished.
+
+To use a different port, set `vim.g.osv_port = 9090` in both instances before
+starting or attaching. The default profile and both mappings share this setting.
+Explicit adapter host and port settings still take precedence.
+
+From the configuration root, run the isolated checks and the two-instance test.
+The latter requires nvim-dap and OSV under the default lazy.nvim installation
+directory and uses a temporary local port.
+
+```sh
+nvim --headless -u NONE -i NONE -n -l tests/unit/osv_test.lua
+nvim --headless -u NONE -i NONE -n -l tests/integration/osv_attach_test.lua
+```
+
 ### Java
 
 The current JDTLS launcher discovery supports the existing Windows Scoop layout and attempts standard installations on other systems. It uses a workspace name derived from the project root and a hash of its normalized path. JDTLS starts on the first Java buffer. The runtime uses Java from PATH and the newest readable stable Lombok binary in the default local Maven repository, falling back to Mason lombok-nightly. Lombok is optional. To enable protocol logging for troubleshooting, set `vim.g.jdtls_debug_log = true` before opening the first Java file and restart Neovim without this setting afterwards.
