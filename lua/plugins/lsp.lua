@@ -71,30 +71,7 @@ return {
 		},
 
 		config = function()
-			-------------------------------------------------------
-			-- LSP servers
-			-------------------------------------------------------
-			local servers = {
-				"lua_ls",
-				"ts_ls",
-				"pyright",
-				"gopls",
-				"rust_analyzer",
-				"html",
-				"cssls",
-				"cssmodules_ls",
-				"emmet_ls",
-				"bashls",
-				"cmake",
-				"clangd",
-				"dockerls",
-				"docker_compose_language_service",
-				"jsonls",
-				"yamlls",
-				"eslint",
-				"angularls",
-				"codebook",
-			}
+			local packages = require("config.mason").packages()
 
 			-------------------------------------------------------
 			-- Capabilities
@@ -124,7 +101,7 @@ return {
 			--
 			-- Mason:
 			--   1. installs missing servers
-			--   2. automatically enables installed servers
+			--   2. enables only the selected servers
 			-------------------------------------------------------
 			local mason_lspconfig = safe_require("mason-lspconfig")
 
@@ -134,8 +111,8 @@ return {
 			end
 
 			mason_lspconfig.setup({
-				ensure_installed = servers,
-				automatic_enable = servers,
+				ensure_installed = packages.servers,
+				automatic_enable = packages.servers,
 			})
 
 			-------------------------------------------------------
@@ -144,20 +121,7 @@ return {
 			local mti = safe_require("mason-tool-installer")
 
 			if mti then
-				mti.setup({
-					ensure_installed = {
-						"gotestsum",
-						"eslint_d",
-						"prettier",
-						"prettierd",
-						"stylua",
-						"cspell",
-						"java-debug-adapter",
-						"java-test",
-						"codelldb",
-						"debugpy",
-					},
-				})
+				mti.setup({ ensure_installed = packages.tools })
 			end
 		end,
 	},

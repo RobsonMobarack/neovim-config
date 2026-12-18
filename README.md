@@ -113,6 +113,7 @@ lua/
     cpp/compiler.lua              # Compiler discovery and single-file commands
     cpp/cmake.lua                 # Project roots, CMake File API and Ninja
     toolchain_check.lua           # Compile and run temporary programs
+    mason.lua                     # Platform-specific server, adapter and tool lists
     dap/mason.lua                 # Adapter installation and handlers
     dap/python.lua                # Python adapter and project interpreter
     dap/osv.lua                   # Lua attach configuration
@@ -170,12 +171,18 @@ lua/
 | Python | `pyright` |
 | Go | `gopls` |
 | Rust | `rust_analyzer` |
-| Bash | `bashls` |
+| Bash | `bashls` on Linux and macOS |
 | JSON / YAML | `jsonls`, `yamlls` |
 | Docker | `dockerls`, `docker_compose_language_service` |
 | Spelling in selected filetypes | `codebook` |
 
-Mason LSPConfig manages the 19 servers in `lua/plugins/lsp.lua`. A server attaches only when its filetype, root and runtime conditions are met. Tree-sitter also installs parsers for SQL, Markdown and other configured filetypes; parser support does not imply an LSP or formatter is configured.
+Edit the installation lists in `lua/config/mason.lua`.
+
+- `mason-lspconfig` installs and enables 18 servers on Windows and 19 on Linux and macOS. JDTLS remains external.
+- `mason-nvim-dap` installs the listed adapters only. These are Python (debugpy), CodeLLDB and, outside Windows, Bash.
+- `mason-tool-installer` handles Prettier, Prettierd, StyLua, Java Debug and Java Test.
+
+Changing a list leaves existing packages on disk. A server attaches only when its filetype, root and runtime conditions are met. Tree-sitter also installs parsers for SQL, Markdown and other configured filetypes; parser support does not imply an LSP or formatter is configured.
 
 ### TypeScript tests
 

@@ -12,8 +12,8 @@ function M.setup()
 	end
 
 	require("mason-nvim-dap").setup({
-		ensure_installed = windows and { "python" } or { "python", "bash" },
-		automatic_installation = windows and { exclude = { "bash" } } or true,
+		ensure_installed = require("config.mason").packages().adapters,
+		automatic_installation = false, -- Only install explicitly listed adapters.
 		handlers = handlers,
 	})
 end
