@@ -13,7 +13,7 @@ A modular, personal Neovim configuration for development on Windows, Linux and m
 - Gruvbox, transparency and rounded floating windows.
 - none-ls formatting on save with Prettierd (or Prettier fallback) and StyLua. Markdown is excluded from the Prettier source.
 - nvim-jdtls with project-specific workspaces, optional Lombok discovery, and Java debug/test extensions.
-- nvim-dap and nvim-dap-ui with configurations for Rust, C/C++, Java, Python, Bash and Lua (OSV). See known limitations below.
+- nvim-dap and nvim-dap-ui with configurations for Rust, C/C++, Java, Python, Bash (Linux and macOS) and Lua (OSV). See known limitations below.
 - Neogit and Diffview for Git workflows.
 - Avante.nvim (personal fork) for optional AI-assisted development using environment variables for provider credentials.
 

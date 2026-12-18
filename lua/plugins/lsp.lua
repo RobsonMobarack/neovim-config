@@ -156,7 +156,6 @@ return {
 						"java-test",
 						"codelldb",
 						"debugpy",
-						"bash-debug-adapter",
 					},
 				})
 			end
