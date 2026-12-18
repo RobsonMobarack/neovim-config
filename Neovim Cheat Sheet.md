@@ -46,6 +46,20 @@ JDTLS registers `jo`, `jt`, `jn`, `jT`, `jN`, `jb` and `jh` in Java buffers. Hot
 >
 > On Windows, use `:DapToggleRepl` for output. For stdin, launch with `nvim --cmd "lua vim.g.java_dap_integrated_terminal = true" Main.java`. The integrated terminal may crash on exit on some Windows setups.
 
+### Project builds
+
+In a Java buffer, check `:JavaBuild info` before running tasks. Use Tab for completion.
+
+| Command | Action |
+| --- | --- |
+| `:JavaBuild compile` | Compile project sources with Maven or Gradle. |
+| `:JavaBuild test` | Run the project test task. |
+| `:JavaBuild build` | Run Maven package or Gradle build. |
+| `:JavaBuild! compile` | Clean then compile. Use when Maven skips compilation after JDTLS updates classes. |
+| `:JavaBuild! test` / `:JavaBuild! build` | Clean then test or build. Removes generated outputs at the selected build root. |
+| `:JavaBuild clean` | Run the build tool's clean task in the detected root. |
+| `:JavaBuild log` | Open the last completed task's output in Quickfix. |
+
 ## **3. Advanced Debugging & UI (nvim-dap & dap-ui)**
 
 Use `Space dr`, `Space dc` or F9 to start or continue. Rust builds through Cargo first. C and C++ build the source or selected CMake target first. `Space dq` terminates the selected session and closes the REPL and debug UI. The OSV controls remain global so a second Neovim instance can attach from any buffer.

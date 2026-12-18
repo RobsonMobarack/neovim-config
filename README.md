@@ -89,6 +89,7 @@ lazy-lock.json                    # Plugin revisions
 .gitattributes                    # Cross-platform line endings
 Neovim Cheat Sheet.md             # Keymaps and commands
 after/ftplugin/{c,cpp}.lua        # Native buffer shortcuts and commands
+after/ftplugin/java.lua           # Buffer-local JavaBuild command
 after/ftplugin/rust.lua           # Rust buffer shortcuts and save hook
 plugin/toolchain_check.lua        # :ToolchainCheck command
 tests/integration/cpp_build_test.lua  # C and C++ build integration tests
@@ -103,6 +104,8 @@ lua/
     bootstrap.lua                 # Lazy bootstrap
     diagnostics.lua               # Diagnostic display and summary command
     health.lua                    # :checkhealth config
+    java/project.lua              # Maven and Gradle root and wrapper selection
+    java/build.lua                # Asynchronous project tasks and compiler diagnostics
     cargo.lua                     # Cargo tasks
     rust_format.lua               # Per-crate format-on-save preferences
     cpp/init.lua                  # C and C++ buffer commands and keymaps
@@ -189,6 +192,21 @@ Press F9 after project import. The nvim-jdtls provider discovers main classes on
 On Windows, nvim-jdtls launches use `internalConsole` by default as a precaution after intermittent crashes at the end of debug sessions. Inspect output with `:DapToggleRepl`. For programs that read stdin, set `vim.g.java_dap_integrated_terminal = true` before loading the first Java buffer. Other platforms keep plugin defaults. Automatic Hot Code Replace requests class redefinition after a build completes.
 
 In Java test buffers, use `<leader>jt` (class) or `<leader>jn` (nearest method) to debug. Use `<leader>jT` or `<leader>jN` to run without breakpoints. Both modes use the Java adapter. Check `:DapToggleRepl` for results and `:copen` for failure locations. After a successful rerun, matching method entries are removed from the unchanged `jdtls-tests` list for that buffer. This relies on the pinned nvim-jdtls reporter's method-name prefix.
+
+In a Java buffer, use `:JavaBuild info` to check the build root and executable. Save changes before starting a task. Only run builds in trusted projects. Commands run asynchronously from the detected root, one at a time per root. The JDTLS workspace and incremental build shortcut stay independent.
+
+| Command | Maven | Gradle (Java plugin) |
+| --- | --- | --- |
+| `:JavaBuild compile` | compile | classes |
+| `:JavaBuild test` | test | test |
+| `:JavaBuild build` | package | build |
+| `:JavaBuild clean` | clean | clean |
+
+Project wrappers take priority over PATH. Windows uses `mvnw.cmd` or `gradlew.bat`. Unix wrappers must be executable. Gradle uses the nearest settings file or the nearest build script if no settings file exists. Maven follows ancestor POMs up to a wrapper or the Git boundary. This heuristic does not parse module membership. Set `vim.b.java_build_root` to an absolute directory for nested independent builds. Mixed descriptors in the same directory are rejected. Standalone files still use JDTLS and F9.
+
+JDTLS can update Maven class files before Maven checks timestamps. If Maven reports “Nothing to compile”, a successful incremental build may have skipped javac. Use `:JavaBuild! compile`, `:JavaBuild! test` or `:JavaBuild! build` to run the project's clean task first in the same invocation. This removes generated outputs across the selected build root and runs any configured clean hooks. Check `:JavaBuild info` first. Avoid cleaning during debugging.
+
+Compiler failures open Quickfix. Use `:JavaBuild log` in a Java buffer for the last completed task's captured output. Run `nvim --headless -u NONE -i NONE -n -l tests/integration/java_build_test.lua` from the configuration root to exercise temporary wrapper scripts and Quickfix without downloading build tools.
 
 Run the discovery tests from the configuration root with `nvim --headless -u NONE -i NONE -n -l tests/unit/jdtls_bundles_test.lua`.
 
