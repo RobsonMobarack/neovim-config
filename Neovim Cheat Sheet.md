@@ -27,13 +27,15 @@ Manual shortcuts configured for window management and code execution.
 
 ## **2. Java Development (JDTLS & DAP)**
 
-JDTLS registers `jo`, `jt`, `jn`, `jb` and `jh` in Java buffers. Hot Code Replace requires an active Java session. Test debugging requires working Java Test bundles.
+JDTLS registers `jo`, `jt`, `jn`, `jT`, `jN`, `jb` and `jh` in Java buffers. Hot Code Replace requires an active Java session. Test debugging requires working Java Test bundles.
 
 | Keymap | Action (Lua) | Description |
 | :--- | :--- | :--- |
 | **\<Space\> jo** | `jdtls.organize_imports` | Organizes imports for the current class. |
 | **\<Space\> jt** | `jdtls.test_class` | Starts test debugging for the current **class**. |
 | **\<Space\> jn** | `jdtls.test_nearest_method` | Starts debugging the test method nearest the cursor. |
+| **\<Space\> jT** | `jdtls.test_class` | Runs the test class without stopping at breakpoints. |
+| **\<Space\> jN** | `jdtls.test_nearest_method` | Runs the nearest test without stopping at breakpoints. |
 | **\<Space\> dr** | `dap.continue` | **Run/Debug:** Starts or continues debugging the main class. |
 | **\<Space\> dq** | `dap.terminate` | **Terminate the application** / Java debug session. |
 | **\<Space\> jb** | `jdtls.compile` | Requests incremental compilation through JDTLS. |

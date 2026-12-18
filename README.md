@@ -115,6 +115,7 @@ lua/
     dap/osv.lua                   # Lua attach configuration
     dap/cpp.lua                   # C and C++ launch profiles
     dap/ui.lua                    # Debug UI and session listeners
+    dap/java_tests.lua            # Java test launch modes and JUnit Quickfix cleanup
     dap/keymaps.lua               # Shared debugger controls and Java bindings
     dap/codelldb.lua              # Native debugging and Cargo artifact selection
     lsp/
@@ -186,6 +187,8 @@ JDTLS loads Java Debug and Java Test from Mason's configured installation direct
 Press F9 after project import. The nvim-jdtls provider discovers main classes on demand. The pinned version allows two seconds for discovery. If it times out, wait for the Java build to finish and retry. Running `:JdtUpdateDebugConfig` switches to a static list for the rest of the session.
 
 On Windows, nvim-jdtls launches use `internalConsole` by default as a precaution after intermittent crashes at the end of debug sessions. Inspect output with `:DapToggleRepl`. For programs that read stdin, set `vim.g.java_dap_integrated_terminal = true` before loading the first Java buffer. Other platforms keep plugin defaults. Automatic Hot Code Replace requests class redefinition after a build completes.
+
+In Java test buffers, use `<leader>jt` (class) or `<leader>jn` (nearest method) to debug. Use `<leader>jT` or `<leader>jN` to run without breakpoints. Both modes use the Java adapter. Check `:DapToggleRepl` for results and `:copen` for failure locations. After a successful rerun, matching method entries are removed from the unchanged `jdtls-tests` list for that buffer. This relies on the pinned nvim-jdtls reporter's method-name prefix.
 
 Run the discovery tests from the configuration root with `nvim --headless -u NONE -i NONE -n -l tests/unit/jdtls_bundles_test.lua`.
 
@@ -327,7 +330,7 @@ Use `:Lazy update` deliberately and review the lockfile diff. To avoid mixing ch
 - Linux and macOS end-to-end validation and CI are pending.
 - Codebook 0.4.1 has reproduced dictionary download failures outside Neovim on the tested Windows setup; cached spelling checks can still work.
 - A Prettierd daemon has been observed holding the Windows LSP log open after Neovim exits. The cause of the retained file handle is not yet established.
-- The Java Test OSGi conflict was observed before a JDTLS upgrade; successful test debugging after that upgrade is not yet confirmed. Other installation layouts still need verification.
+- JUnit Jupiter class and method debugging were verified on Windows with Maven, Scoop JDTLS and Mason Java Test. Other installation layouts still need verification.
 - Rust debugging was tested on Windows GNU. C/C++ debugging with the shared adapter still needs validation.
 - LuaSnip's optional native regex build, and overlapping format/search keymaps are planned for review.
 - Rust debugging currently targets native Cargo binaries. Test harnesses and examples are excluded.

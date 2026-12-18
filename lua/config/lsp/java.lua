@@ -57,13 +57,12 @@ function M.start_or_attach()
 		on_attach = function(client, bufnr)
 			if client.name == "jdtls" then
 				require("config.dap.keymaps").attach_java(bufnr)
+				require("config.dap.java_tests").attach(bufnr)
 			end
 
 			-- Java-specific Keymaps
 			local opts = { noremap = true, silent = true, buffer = bufnr }
 			vim.keymap.set("n", "<leader>jo", "<Cmd>lua require'jdtls'.organize_imports()<CR>", opts)
-			vim.keymap.set("n", "<leader>jt", "<Cmd>lua require'jdtls'.test_class()<CR>", opts)
-			vim.keymap.set("n", "<leader>jn", "<Cmd>lua require'jdtls'.test_nearest_method()<CR>", opts)
 		end,
 	}
 
