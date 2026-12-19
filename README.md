@@ -126,6 +126,7 @@ lua/
     lsp/
       schemas.lua                 # JSON and YAML schemas and Compose detection
       cmake.lua                   # CMake function and macro navigation
+      lua.lua                     # LuaLS workspace policy for lazydev
       clangd.lua                  # C/C++ language server
       codebook.lua                # Code-aware spelling diagnostics
       eslint.lua                  # ESLint language server
@@ -223,6 +224,19 @@ fixes stay separate from the existing none-ls format-on-save workflow.
 ### TypeScript tests
 
 If Vitest globals such as `it` and `expect` are reported as unknown despite successful project type checking, inspect the application and test `tsconfig` files and their references. This is a project configuration issue, not necessarily a Neovim or ESLint failure. Do not hide TypeScript diagnostics globally to work around it.
+
+### Lua workspaces
+
+LuaLS uses its own defaults for ordinary scripts and applications. Lazydev adds
+LuaJIT and the Neovim API in the Neovim configuration directory and in plugin
+roots containing a `lua/` directory plus either a `plugin/` directory or a
+project name matching `*.nvim` or `nvim-*`. For other layouts, place an empty
+`.lazydev` file at an existing LuaLS root (for example, the Git root).
+
+A root-level `.luarc.json` or `.luarc.jsonc` takes precedence and disables
+automatic Neovim libraries. Set the runtime there when targeting a specific
+Lua version. Files without a detected workspace keep ordinary LuaLS settings.
+Set `vim.g.lazydev_enabled = false` before loading lazydev to disable it.
 
 ### Lua debugging with OSV
 
