@@ -125,6 +125,7 @@ lua/
     dap/codelldb.lua              # Native debugging and Cargo artifact selection
     lsp/
       schemas.lua                 # JSON and YAML schemas and Compose detection
+      cmake.lua                   # CMake function and macro navigation
       clangd.lua                  # C/C++ language server
       codebook.lua                # Code-aware spelling diagnostics
       eslint.lua                  # ESLint language server
@@ -350,6 +351,13 @@ The leader key is `Space`. See [Neovim Cheat Sheet](Neovim%20Cheat%20Sheet.md) f
 | `:Lazy` / `:Mason` | Plugin / tool management |
 
 ### Building and debugging C and C++
+
+In CMake buffers, `gd` uses LSP definitions when available. Otherwise it uses
+ripgrep to find literal `function()` and `macro()` declarations in saved
+`CMakeLists.txt` and `*.cmake` files under the CMake project root. Pick a match
+if more than one is found. Use `Ctrl+o` to return. The search respects ignore
+files, skips `build/` and `CMakeFiles/`, and does not evaluate CMake conditionals
+or resolve dynamically generated names. Use `K` for built-in command help.
 
 Use these commands in trusted projects. CMake configuration can run project code.
 Check `:CppInfo` for the selected mode, source, root, build directory and compilers.

@@ -96,7 +96,7 @@ Commands active when a language server is attached to the buffer.
 
 | Keymap | Action | Description |
 | :--- | :--- | :--- |
-| **gd** | `buf.definition` | Go to the definition of the symbol under the cursor. |
+| **gd** | `buf.definition` | Go to the definition. In CMake, fall back to searching saved function and macro declarations with ripgrep. Return with `Ctrl+o`. |
 | **\<C-o\>** | | Go back to the previous location (Navigates back in the jumplist). |
 | **\<C-i\>** | | Jump forward to the definition again. |
 | **K** | `buf.hover` | Displays floating documentation about the symbol. |

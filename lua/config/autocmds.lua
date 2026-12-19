@@ -8,7 +8,11 @@ function M.setup()
 		group = vim.api.nvim_create_augroup("UseLspConfig", { clear = true }),
 		callback = function(ev)
 			local opts = { noremap = true, silent = true, buffer = ev.buf }
-			vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts)
+			local definition = vim.lsp.buf.definition
+			if vim.bo[ev.buf].filetype == "cmake" then
+				definition = require("config.lsp.cmake").definition
+			end
+			vim.keymap.set("n", "gd", definition, opts)
 			vim.keymap.set("n", "K", function()
 				vim.lsp.buf.hover({ border = "rounded" })
 			end, opts)
