@@ -22,6 +22,7 @@ Manual shortcuts configured for window management and code execution.
 | :--- | :--- | :--- |
 | **\<Space\> s** | `:write` | Saves the current file. |
 | **\<Space\> h** | `:noh` | Clears the highlight from the last search. |
+| **`<F5>`** | Lua | `:LuaRun` runs the saved file with external Lua in its directory. Use `:luafile %` for Neovim code. |
 | **`<F5>`** | C / C++ | Build and run the current file or a CMake executable. |
 | **\<C-h/j/k/l\>** | `wincmd` | Moves focus to the left/bottom/top/right window (Linux/Mac only). |
 

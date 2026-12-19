@@ -238,6 +238,19 @@ automatic Neovim libraries. Set the runtime there when targeting a specific
 Lua version. Files without a detected workspace keep ordinary LuaLS settings.
 Set `vim.g.lazydev_enabled = false` before loading lazydev to disable it.
 
+### Standalone Lua scripts
+
+In a Lua buffer, save and press `F5` or run `:LuaRun` to execute the current
+file in a terminal split with interactive input. The working directory is the
+script directory so relative module paths work even when editing from elsewhere.
+The command uses `lua` from PATH or `vim.g.lua_interpreter` (executable name or
+absolute path). It refuses unsaved changes. Use `:luafile %` for scripts that
+need the current Neovim instance.
+
+Interpreter selection is independent of LuaLS. For Lua 5.5 projects, add
+`"runtime.version": "Lua 5.5"` to the project's `.luarc.json` object.
+Check formatter support before relying on version-specific syntax.
+
 ### Lua debugging with OSV
 
 Use two separate Neovim processes. In the instance running the Lua code, press
