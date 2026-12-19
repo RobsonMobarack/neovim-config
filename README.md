@@ -124,6 +124,7 @@ lua/
     dap/keymaps.lua               # Shared debugger controls and Java bindings
     dap/codelldb.lua              # Native debugging and Cargo artifact selection
     lsp/
+      schemas.lua                 # JSON and YAML schemas and Compose detection
       clangd.lua                  # C/C++ language server
       codebook.lua                # Code-aware spelling diagnostics
       eslint.lua                  # ESLint language server
@@ -185,6 +186,31 @@ Edit the installation lists in `lua/config/mason.lua`.
 - `mason-tool-installer` handles Prettier, Prettierd, StyLua, Java Debug and Java Test.
 
 Changing a list leaves existing packages on disk. A server attaches only when its filetype, root and runtime conditions are met. Tree-sitter also installs parsers for SQL, Markdown and other configured filetypes; parser support does not imply an LSP or formatter is configured.
+
+### JSON, YAML and Compose
+
+`lua/config/lsp/schemas.lua` configures the existing servers without adding a plugin.
+On Windows, `jsonls` and `yamlls` prefer project-local executables, then run the
+Mason-installed JavaScript entry points directly with Node to avoid access errors
+observed with the command wrappers. They fall back to PATH if Node or the entry
+point is missing. Linux and macOS retain nvim-lspconfig's launch commands.
+
+The servers fetch public schemas over HTTPS. Initial downloads can take time.
+If validation fails, inspect the diagnostic for a download error before changing the document.
+
+| File | Schema |
+| --- | --- |
+| `package.json`, `tsconfig.json`, `tsconfig.*.json` | SchemaStore |
+| `angular.json`, `firebase.json` | Angular CLI and Firebase Tools |
+| `.github/workflows/*.yml` or `*.yaml` | GitHub Actions workflow |
+| YAML in `k8s/` or `kubernetes/`, or ending in `.k8s.yml` or `.k8s.yaml` | Kubernetes version selected by the YAML server |
+| `compose` or `docker-compose`, optionally followed by a dot and a variant, with a YAML extension | Compose Specification |
+
+YAML associations are explicit. Automatic YAML catalog lookup is disabled.
+Use a YAML language server schema modeline for other layouts or custom resources.
+Compose keeps YAML support for completion and validation. Its dedicated server attaches only to matching filenames.
+Dockerfiles continue to use `dockerls`. Use `K` on a property to see available documentation.
+
 
 ### ESLint
 
